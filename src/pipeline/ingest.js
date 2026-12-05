@@ -145,7 +145,11 @@ export function recordFailure(db, feed, message, { transient, retryAfterSec = nu
   // catalog health_checks.admin_alert_after_consecutive_failures (merged into policy by the worker)
   const threshold = policy?.admin_alert_after_consecutive_failures || 3;
   if (fails >= threshold) {
-    const disable = !transient || fails >= (cfg?.transientDisableAfter || 10);
+    // A "not found" from a feed that worked within the last day is usually a temporary site problem or a move: treat it as
+    // transient (≈10 attempts with back-off over several hours) instead of switching the feed off after 3.
+    const recentlyHealthy = feed.last_success_at && now.getTime() - Date.parse(feed.last_success_at) < 24 * 3600_000;
+    const soft = transient || (recentlyHealthy && /HTTP (404|410|5\d\d)/.test(message));
+    const disable = !soft || fails >= (cfg?.transientDisableAfter || 10);
     if (disable) {
       db.run(`UPDATE feed_source SET disabled_reason=?, verification_state='failed_runtime', updated_at=? WHERE id=?`,
         `Auto-disabled after ${fails} consecutive failures: ${message.slice(0, 200)}`, now.toISOString(), feed.id);

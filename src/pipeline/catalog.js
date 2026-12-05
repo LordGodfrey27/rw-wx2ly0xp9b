@@ -111,7 +111,12 @@ export function syncCatalog(db, feeds) {
   const now = new Date().toISOString();
   db.tx(() => {
     for (const f of feeds) {
-      const ex = db.get('SELECT id FROM feed_source WHERE id = ?', f.id);
+      const ex = db.get('SELECT id, url FROM feed_source WHERE id = ?', f.id);
+      if (ex && ex.url !== f.url) {
+        // A feed whose address was corrected in the catalog gets a fresh start (its old failures were for the old address).
+        db.run(`UPDATE feed_source SET disabled_reason=NULL, consecutive_failures=0, last_error=NULL, etag=NULL, last_modified=NULL,
+          verification_state='candidate_verify_on_deploy', next_poll_at=NULL WHERE id=?`, f.id);
+      }
       if (ex) {
         db.run(`UPDATE feed_source SET name=?, url=?, host=?, publisher=?, language=?, beat=?, tier=?, source_type=?,
           poll_interval_minutes=?, catalog_enabled=?, is_fallback=?, expect_domain=?, updated_at=? WHERE id=?`,

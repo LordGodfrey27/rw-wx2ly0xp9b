@@ -773,7 +773,7 @@
     {
       "id": "greaterkashmir",
       "name": "Greater Kashmir",
-      "url": "https://www.greaterkashmir.com/feed",
+      "url": "https://www.greaterkashmir.com/rss",
       "language": "en",
       "beat": "state_politics",
       "tier": "medium",

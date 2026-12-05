@@ -167,7 +167,7 @@
     const d = 'M0 18 H300 L312 18 L320 6 L330 26 L340 2 L350 22 L358 18 H720';
     for (const cls of ['beat-base', 'beat-sweep']) { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('class', cls); p.setAttribute('pathLength', '1000'); svg.append(p); }
     return h('div', { class: 'masthead' }, h('header', { class: 'top' },
-      h('a', { class: 'brand', href: '/', 'aria-label': 'Live Wire — home' }, h('span', { class: 'beacon', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), h('span', { class: 'word' }, 'Live ', h('b', {}, 'Wire'))),
+      h('a', { class: 'brand', href: '#/', 'aria-label': 'Live Wire — home' }, h('span', { class: 'beacon', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), h('span', { class: 'word' }, 'Live ', h('b', {}, 'Wire'))),
       h('span', { class: 'status', id: 'status' }, h('span', { class: 'dot', id: 'dot', 'aria-hidden': 'true' }), h('span', { id: 'status-text' }, 'Connecting')),
       clock), svg);
   }

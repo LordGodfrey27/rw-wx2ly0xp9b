@@ -26,7 +26,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; background: #fff; }
-body { font-family: var(--sans); color: var(--ink); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+body { font-family: var(--sans); color: var(--ink); font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
 a:hover { text-decoration-color: currentColor; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -38,7 +38,7 @@ a:hover { text-decoration-color: currentColor; }
 .masthead { padding: 26px 0 14px; }
 .top { display: flex; align-items: center; gap: 16px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
-.brand .word { font-weight: 700; font-size: 21px; letter-spacing: -.02em; line-height: 1; }
+.brand .word { font-weight: 700; font-size: 22px; letter-spacing: -.02em; line-height: 1; }
 .brand .word b { font-weight: 700; color: var(--live, #d7263d); }
 /* Beacon: a red core with two rings radiating out, like a broadcast signal */
 .beacon { position: relative; width: 14px; height: 14px; flex: none; }
@@ -58,53 +58,53 @@ a:hover { text-decoration-color: currentColor; }
 .feed-stale .beacon i:nth-child(2), .feed-stale .beacon i:nth-child(3), .feed-stale .beat-sweep { animation: none; opacity: 0; }
 .feed-stale .brand .word b { color: #9aa3ad; }
 @media (prefers-reduced-motion: reduce) { .beacon i, .beat-sweep, .dot.is-live { animation: none !important; } .beat-sweep { opacity: 0; } }
-.status { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+.status { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--muted); }
 .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--faint); align-self: center; }
 .dot.is-live { background: #2f9e57; animation: lw-breathe 2.4s ease-in-out infinite; }
 @keyframes lw-breathe { 0%, 100% { box-shadow: 0 0 0 0 rgba(47, 158, 87, .45); } 50% { box-shadow: 0 0 0 4px rgba(47, 158, 87, 0); } }
 .dot.is-stale { background: var(--red); }
-.clock { margin-left: auto; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.stale { margin: -8px 0 16px; font-size: 13px; color: var(--red); }
+.clock { margin-left: auto; font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.stale { margin: -8px 0 16px; font-size: 14px; color: var(--red); }
 
 /* Search + filters */
 .controls { margin: 4px 0 8px; }
 .searchline { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--ink); }
-.searchline input { flex: 1; min-width: 0; font: inherit; font-size: 15px; border: 0; padding: 10px 0; background: transparent; color: var(--ink); outline: none; }
+.searchline input { flex: 1; min-width: 0; font: inherit; font-size: 16px; border: 0; padding: 10px 0; background: transparent; color: var(--ink); outline: none; }
 .searchline input::placeholder { color: var(--faint); }
-button.text { font: inherit; font-size: 13px; color: var(--muted); background: none; border: 0; padding: 4px 0; cursor: pointer; }
+button.text { font: inherit; font-size: 14px; color: var(--muted); background: none; border: 0; padding: 4px 0; cursor: pointer; }
 button.text:hover { color: var(--ink); }
 .filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; padding: 16px 0 8px; }
-.filters label span { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 2px; }
-.filters select, .filters input { width: 100%; font: inherit; font-size: 13.5px; color: var(--ink); background: #fff; border: 0; border-bottom: 1px solid var(--line-2); padding: 5px 0; border-radius: 0; }
+.filters label span { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 2px; }
+.filters select, .filters input { width: 100%; font: inherit; font-size: 14.5px; color: var(--ink); background: #fff; border: 0; border-bottom: 1px solid var(--line-2); padding: 5px 0; border-radius: 0; }
 .filters button.text { justify-self: start; align-self: end; }
 
 /* Day groups */
-.day { font-size: 12px; font-weight: 600; color: var(--muted); margin: 32px 0 0; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.day { font-size: 13px; font-weight: 600; color: var(--muted); margin: 32px 0 0; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 
 /* Flash */
 .flash { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 0 16px; padding: 20px 0; border-bottom: 1px solid var(--line); }
 .flash.fresh { animation: fresh 2.5s ease-out; }
 @keyframes fresh { from { background: #f6f6f4; } to { background: transparent; } }
-.when { font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; padding-top: 1px; }
-.meta { display: flex; flex-wrap: wrap; gap: 0 10px; margin: 0 0 4px; font-size: 12.5px; color: var(--ink-2); }
+.when { font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; padding-top: 1px; }
+.meta { display: flex; flex-wrap: wrap; gap: 0 10px; margin: 0 0 4px; font-size: 13.5px; color: var(--ink-2); }
 .urg { font-weight: 600; color: var(--ink); display: inline-flex; align-items: center; gap: 6px; }
 .urg.breaking::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
 .ver.v-corroborated, .ver.v-officially_confirmed { color: var(--ink-2); }
 .ver.v-disputed { color: var(--ink); font-weight: 600; }
-.demo { border: 1px solid var(--line-2); border-radius: 3px; padding: 0 5px; font-size: 11px; line-height: 17px; }
-.flash h2 { font-size: 18px; font-weight: 600; line-height: 1.35; letter-spacing: -.01em; margin: 0 0 6px; }
+.demo { border: 1px solid var(--line-2); border-radius: 3px; padding: 0 5px; font-size: 12px; line-height: 17px; }
+.flash h2 { font-size: 19px; font-weight: 600; line-height: 1.35; letter-spacing: -.01em; margin: 0 0 6px; }
 .flash h2, .flash h2 a { color: var(--navy); }
 .flash h2 a { text-decoration: none; }
 .flash h2 a:hover { text-decoration: underline; text-decoration-color: var(--line-2); }
 .summary { margin: 0; color: var(--ink-2); }
-.caution { margin: 8px 0 0; font-size: 13px; color: var(--ink); padding-left: 10px; border-left: 2px solid var(--ink); }
+.caution { margin: 8px 0 0; font-size: 14px; color: var(--ink); padding-left: 10px; border-left: 2px solid var(--ink); }
 details { margin-top: 8px; }
-summary { display: inline-block; font-size: 12.5px; color: var(--muted); cursor: pointer; list-style: none; }
+summary { display: inline-block; font-size: 13.5px; color: var(--muted); cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
 summary::after { content: " +"; }
 details[open] summary::after { content: " –"; }
 summary:hover { color: var(--ink); }
-.facts { margin: 8px 0 0; font-size: 13px; }
+.facts { margin: 8px 0 0; font-size: 14px; }
 .facts .row { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; padding: 4px 0; }
 .facts dt { color: var(--muted); }
 .facts dd { margin: 0; color: var(--ink-2); overflow-wrap: anywhere; }
@@ -112,18 +112,18 @@ summary:hover { color: var(--ink); }
 .empty { padding: 40px 0; color: var(--muted); text-align: center; }
 .error { color: var(--red); }
 .more { display: block; margin: 24px auto 0; }
-.pill { position: sticky; top: 12px; z-index: 3; display: block; margin: 12px auto 0; font: inherit; font-size: 12.5px; padding: 5px 14px; border-radius: 999px; border: 1px solid var(--ink); background: var(--ink); color: #fff; cursor: pointer; }
+.pill { position: sticky; top: 12px; z-index: 3; display: block; margin: 12px auto 0; font: inherit; font-size: 13.5px; padding: 5px 14px; border-radius: 999px; border: 1px solid var(--ink); background: var(--ink); color: #fff; cursor: pointer; }
 
 /* Detail + sources */
-.back { margin: 8px 0 0; font-size: 13px; }
+.back { margin: 8px 0 0; font-size: 14px; }
 .back a { color: var(--muted); text-decoration: none; }
 .flash:has(.facts:not(details .facts)) { border-bottom: 0; }
 .reports, .revs { list-style: none; padding: 0; margin: 0; }
-.reports li, .revs li { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
-.reports small, .revs small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
-.note { font-size: 12.5px; color: var(--muted); margin-top: 16px; }
+.reports li, .revs li { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.reports small, .revs small { display: block; color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+.note { font-size: 13.5px; color: var(--muted); margin-top: 16px; }
 
-.foot { margin: 56px 0 0; padding: 20px 0 40px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.foot { margin: 56px 0 0; padding: 20px 0 40px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
 .foot p { margin: 0 0 6px; }
 
 @media (max-width: 640px) {
@@ -131,7 +131,7 @@ summary:hover { color: var(--ink); }
   .top { padding: 20px 0 14px; }
   .flash { grid-template-columns: 1fr; padding: 18px 0; }
   .when { display: none; }
-  .flash h2 { font-size: 17px; }
+  .flash h2 { font-size: 18px; }
   .filters { grid-template-columns: 1fr 1fr; }
   .facts .row { grid-template-columns: 1fr; gap: 0; padding: 5px 0; }
 }
@@ -139,16 +139,16 @@ summary:hover { color: var(--ink); }
 /* Keyword tracking + sentiment */
 .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin: 14px 0 0; }
 .seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: 999px; padding: 2px; }
-.seg button { font: inherit; font-size: 13.5px; color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 3px 12px; cursor: pointer; }
+.seg button { font: inherit; font-size: 14.5px; color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 3px 12px; cursor: pointer; }
 .seg button:hover { color: var(--ink); }
 .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
 .sentiment { display: inline-flex; align-items: center; gap: 10px; }
-.sentiment .lbl { font-size: 13px; color: var(--muted); }
+.sentiment .lbl { font-size: 14px; color: var(--muted); }
 .keywords { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px 0 4px; }
-.kw { font: inherit; font-size: 13.5px; color: var(--ink); background: #f4f4f4; border: 0; border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+.kw { font: inherit; font-size: 14.5px; color: var(--ink); background: #f4f4f4; border: 0; border-radius: 999px; padding: 3px 10px; cursor: pointer; }
 .kw:hover { background: #e9e9e9; }
 .kw span { color: var(--muted); }
-.kw-input { flex: 1; min-width: 180px; font: inherit; font-size: 14px; border: 0; border-bottom: 1px dashed var(--line-2); padding: 4px 2px; outline: none; background: transparent; color: var(--ink); }
+.kw-input { flex: 1; min-width: 180px; font: inherit; font-size: 15px; border: 0; border-bottom: 1px dashed var(--line-2); padding: 4px 2px; outline: none; background: transparent; color: var(--ink); }
 .kw-input:focus { border-bottom-color: var(--ink); }
 .kw-input::placeholder { color: var(--faint); }
 .kw-hit { color: var(--ink); background: #f4f4f4; border-radius: 3px; padding: 0 5px; }
@@ -159,7 +159,7 @@ summary:hover { color: var(--ink); }
 .social-note { margin: 12px 0 0; }
 .post { padding: 18px 0; border-bottom: 1px solid var(--line); }
 .post .twitter-tweet { margin: 8px 0 0 !important; }
-blockquote.twitter-tweet { border-left: 2px solid var(--line-2); padding: 6px 0 6px 12px; margin: 8px 0 0; font-size: 14px; }
+blockquote.twitter-tweet { border-left: 2px solid var(--line-2); padding: 6px 0 6px 12px; margin: 8px 0 0; font-size: 15px; }
 
 /* Summary bullets */
 details.kp:not([open]) + details { margin-left: 14px; }
@@ -169,18 +169,18 @@ details.kp:not([open]) + details { margin-left: 14px; }
 .points li { margin: 3px 0; }
 
 /* Date range + Excel download */
-.dates { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 16px; margin: 12px 0 2px; font-size: 13.5px; }
+.dates { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 16px; margin: 12px 0 2px; font-size: 14.5px; }
 .dates .date { display: flex; flex-direction: column; gap: 2px; }
-.dates .lbl { font-size: 12px; color: var(--ink-2); }
-.dates input[type=date] { font: inherit; font-size: 14px; color: var(--ink); border: 0; border-bottom: 1px solid var(--line-2); padding: 4px 0; background: transparent; border-radius: 0; min-width: 9.5em; }
-.dates button.dl { margin-left: auto; font: inherit; font-size: 13.5px; color: #fff; background: var(--navy); border: 0; border-radius: 4px; padding: 7px 14px; cursor: pointer; }
+.dates .lbl { font-size: 13px; color: var(--ink-2); }
+.dates input[type=date] { font: inherit; font-size: 15px; color: var(--ink); border: 0; border-bottom: 1px solid var(--line-2); padding: 4px 0; background: transparent; border-radius: 0; min-width: 9.5em; }
+.dates button.dl { margin-left: auto; font: inherit; font-size: 14.5px; color: #fff; background: var(--navy); border: 0; border-radius: 4px; padding: 7px 14px; cursor: pointer; }
 .dates button.dl:hover { filter: brightness(1.12); }
 @media (max-width: 560px) { .dates button.dl { margin-left: 0; width: 100%; } .dates .date { flex: 1; } }
 
 /* Coverage-of-Govt filter, ministry/party/state selects, stance chip, timeline */
 .bar2 { margin-top: 8px; flex-wrap: wrap; gap: 8px 16px; }
 .selects { display: flex; gap: 10px; flex-wrap: wrap; }
-.selects select { font: inherit; font-size: 13.5px; color: var(--ink); background: #fff; border: 1px solid var(--line-2); border-radius: 4px; padding: 5px 8px; max-width: 12.5em; }
+.selects select { font: inherit; font-size: 14.5px; color: var(--ink); background: #fff; border: 1px solid var(--line-2); border-radius: 4px; padding: 5px 8px; max-width: 12.5em; }
 .stance { font-weight: 600; }
 .stance.s-favourable { color: #1f5fb0; }
 .stance.s-unfavourable { color: var(--red); }
@@ -193,18 +193,18 @@ details.kp:not([open]) + details { margin-left: 14px; }
 /* Views row: allow 5 tabs on phones */
 .seg.views { overflow-x: auto; max-width: 100%; }
 /* Briefing */
-.brief h2 { font-size: 22px; color: var(--navy); margin: 0 0 2px; }
-.brief h3 { font-size: 16.5px; color: var(--navy); margin: 22px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
-.brief h4 { font-size: 15px; margin: 12px 0 4px; }
+.brief h2 { font-size: 23px; color: var(--navy); margin: 0 0 2px; }
+.brief h3 { font-size: 17.5px; color: var(--navy); margin: 22px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+.brief h4 { font-size: 16px; margin: 12px 0 4px; }
 .brief h4 a { color: var(--navy); text-decoration: none; }
 .brief p { margin: 4px 0; }
 .brief-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px; margin: 18px 0 6px; }
 .brief-actions { display: flex; gap: 10px; align-items: center; }
-.brief-actions select { font: inherit; font-size: 13.5px; border: 1px solid var(--line-2); border-radius: 4px; padding: 6px 8px; background: #fff; }
-a.dl, .dl { display: inline-block; font-size: 13.5px; color: #fff !important; background: var(--navy); border-radius: 4px; padding: 7px 14px; text-decoration: none; }
+.brief-actions select { font: inherit; font-size: 14.5px; border: 1px solid var(--line-2); border-radius: 4px; padding: 6px 8px; background: #fff; }
+a.dl, .dl { display: inline-block; font-size: 14.5px; color: #fff !important; background: var(--navy); border-radius: 4px; padding: 7px 14px; text-decoration: none; }
 .dev { margin: 6px 0 12px; }
 .bars { margin: 10px 0 4px; max-width: 520px; }
-.sbar { display: grid; grid-template-columns: 110px 1fr 40px; align-items: center; gap: 10px; font-size: 13.5px; margin: 4px 0; }
+.sbar { display: grid; grid-template-columns: 110px 1fr 40px; align-items: center; gap: 10px; font-size: 14.5px; margin: 4px 0; }
 .sbar .track { height: 10px; background: #f0f1f3; border-radius: 5px; overflow: hidden; }
 .sbar .fill { display: block; height: 100%; border-radius: 5px; }
 .sbar .sn { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); }
@@ -212,40 +212,84 @@ a.dl, .dl { display: inline-block; font-size: 13.5px; color: #fff !important; ba
 
 /* Trends & regional */
 .trend-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin: 18px 0 8px; }
-.trend-head h2, .regional h2 { font-size: 22px; color: var(--navy); margin: 0; }
-.trends h3, .regional h3 { font-size: 15.5px; color: var(--navy); margin: 22px 0 6px; }
+.trend-head h2, .regional h2 { font-size: 23px; color: var(--navy); margin: 0; }
+.trends h3, .regional h3 { font-size: 16.5px; color: var(--navy); margin: 22px 0 6px; }
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0; }
 .tile { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; }
-.tile .tl { font-size: 12.5px; color: var(--ink-2); } .tile .tv { font-size: 26px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; } .tile .ts { font-size: 12px; color: var(--ink-2); }
+.tile .tl { font-size: 13.5px; color: var(--ink-2); } .tile .tv { font-size: 27px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; } .tile .ts { font-size: 13px; color: var(--ink-2); }
 @media (max-width: 560px) { .tiles { grid-template-columns: 1fr; } }
 .chart { position: relative; overflow-x: auto; }
 .chart svg { display: block; max-width: 100%; height: auto; }
 .chart .grid { stroke: #eef0f2; stroke-width: 1; } .chart .axis { stroke: #c9ced4; stroke-width: 1; } .chart .cross { stroke: #9aa3ad; stroke-width: 1; stroke-dasharray: 3 3; }
-.chart .tick { font-size: 11px; fill: var(--ink-2); } .chart .ann { font-size: 11px; fill: var(--ink-2); } .chart .dl-label { font-size: 12px; fill: var(--ink); }
-.tip { position: absolute; pointer-events: none; background: #fff; border: 1px solid var(--line-2); border-radius: 6px; padding: 6px 9px; font-size: 12.5px; color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,.08); white-space: nowrap; z-index: 5; }
+.chart .tick { font-size: 12px; fill: var(--ink-2); } .chart .ann { font-size: 12px; fill: var(--ink-2); } .chart .dl-label { font-size: 13px; fill: var(--ink); }
+.tip { position: absolute; pointer-events: none; background: #fff; border: 1px solid var(--line-2); border-radius: 6px; padding: 6px 9px; font-size: 13.5px; color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,.08); white-space: nowrap; z-index: 5; }
 .tip .tt { font-weight: 600; margin-bottom: 2px; }
 .sw, .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--ink); margin: 2px 0 6px; }
-details.tbl summary { font-size: 12.5px; color: var(--ink-2); cursor: pointer; margin: 4px 0; }
-details.tbl table, table.rank { border-collapse: collapse; font-size: 13px; width: 100%; max-width: 640px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; color: var(--ink); margin: 2px 0 6px; }
+details.tbl summary { font-size: 13.5px; color: var(--ink-2); cursor: pointer; margin: 4px 0; }
+details.tbl table, table.rank { border-collapse: collapse; font-size: 14px; width: 100%; max-width: 640px; }
 details.tbl th, details.tbl td, table.rank th, table.rank td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; } @media (max-width: 700px) { .cols2 { grid-template-columns: 1fr; } }
 .langs { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px 28px; }
 .rlist { padding-left: 20px; margin: 4px 0; } .rlist li { margin: 6px 0; } .rlist a { color: var(--navy); text-decoration: none; font-weight: 600; } .rlist .meta { margin: 1px 0 0; }
-.lang h3 .cnt { font-weight: 400; color: var(--ink-2); font-size: 13px; }
+.lang h3 .cnt { font-weight: 400; color: var(--ink-2); font-size: 14px; }
 
 /* Briefing basket */
-button.addb { font-family: inherit; font-size: 12.5px; line-height: 1.55; color: var(--muted); background: none; border: 0; padding: 0; margin: 11px 0 0 14px; cursor: pointer; vertical-align: top; }
+button.addb { font-family: inherit; font-size: 13.5px; line-height: 1.55; color: var(--muted); background: none; border: 0; padding: 0; margin: 11px 0 0 14px; cursor: pointer; vertical-align: top; }
 button.addb[aria-pressed=true] { color: var(--navy); font-weight: 600; }
 
-.basket { position: fixed; left: 50%; transform: translateX(-50%); bottom: 14px; z-index: 20; display: flex; align-items: center; gap: 14px; background: #fff; border: 1px solid var(--line-2); border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.12); padding: 8px 10px 8px 16px; font-size: 14px; max-width: calc(100% - 24px); }
-.basket .dl { border: 0; cursor: pointer; font: inherit; font-size: 13.5px; }
+.basket { position: fixed; left: 50%; transform: translateX(-50%); bottom: 14px; z-index: 20; display: flex; align-items: center; gap: 14px; background: #fff; border: 1px solid var(--line-2); border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.12); padding: 8px 10px 8px 16px; font-size: 15px; max-width: calc(100% - 24px); }
+.basket .dl { border: 0; cursor: pointer; font: inherit; font-size: 14.5px; }
 body { padding-bottom: 70px; }
 
-button.watch { font: inherit; font-size: 13.5px; border: 1px solid var(--line-2); border-radius: 4px; padding: 5px 10px; background: #fff; color: var(--ink); cursor: pointer; }
+button.watch { font: inherit; font-size: 14.5px; border: 1px solid var(--line-2); border-radius: 4px; padding: 5px 10px; background: #fff; color: var(--ink); cursor: pointer; }
 button.watch[aria-pressed=true] { background: var(--navy); color: #fff; border-color: var(--navy); }
 .bar2:not(:has(button)) { display: none; }
-.inprogress { margin: 6px 0 10px; padding: 8px 12px; background: #fff7e8; border-left: 3px solid #d9a441; font-size: 13.5px; color: var(--ink); }
+.inprogress { margin: 6px 0 10px; padding: 8px 12px; background: #fff7e8; border-left: 3px solid #d9a441; font-size: 14.5px; color: var(--ink); }
+
+/* ── Responsive layout ─────────────────────────────────────────────────────────────
+   Laptop/desktop: use the width — wider page, search + dates on one row, larger type,
+   summaries kept to a comfortable reading length. Mobile: compact controls. */
+@media (min-width: 1024px) {
+  .page { max-width: 1180px; padding: 0 40px; }
+  .brand .word { font-size: 24px; }
+  .controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 28px; align-items: end; }
+  .controls > * { grid-column: 1 / -1; }
+  .controls > .searchline { grid-column: 1; }
+  .controls > .dates { grid-column: 2; margin: 0; flex-wrap: nowrap; }
+  .controls > .dates button.dl { margin-left: 8px; }
+  .searchline input { font-size: 17px; padding: 12px 0; }
+  .flash { grid-template-columns: 64px minmax(0, 1fr); gap: 0 24px; padding: 22px 0; }
+  .when { font-size: 15px; }
+  .flash h2 { font-size: 22px; line-height: 1.32; }
+  .summary, .points, .flash .body > details[open] { max-width: 82ch; }
+  .summary { font-size: 17.5px; }
+  .meta { font-size: 14.5px; }
+}
+@media (min-width: 1440px) { .page { max-width: 1240px; } }
+
+@media (max-width: 600px) {
+  .page { padding: 0 16px; }
+  .masthead { padding: 18px 0 8px; }
+  .brand .word { font-size: 20px; }
+  .status #status-text { font-size: 13px; }
+  .beat { margin-top: 10px; height: 18px; }
+  .searchline input { font-size: 17px; padding: 9px 0; }
+  .dates { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 10px; margin-top: 10px; }
+  .dates .date { min-width: 0; }
+  .dates input[type=date] { min-width: 0; width: 100%; font-size: 15px; }
+  .dates button.dl { width: auto; margin: 0; padding: 7px 10px; font-size: 14px; white-space: nowrap; }
+  .dates button.text { grid-column: 1 / -1; justify-self: start; }
+  .bar { flex-direction: column; align-items: stretch; gap: 10px; margin-top: 12px; }
+  .seg { display: flex; width: 100%; }
+  .seg button { flex: 1; padding: 5px 6px; font-size: 14.5px; }
+  .sentiment { display: flex; align-items: center; gap: 10px; }
+  .sentiment .lbl { display: none; }
+  .flash { padding: 16px 0; }
+  .flash h2 { font-size: 18.5px; }
+}
+.dl .sm { display: none; }
+@media (max-width: 600px) { .dl .lg { display: none; } .dl .sm { display: inline; } }
 
 </style>
 </head>
@@ -264,8 +308,8 @@ const CONFIG = {
 // Embedded data: all 73 catalog sources + a fictional DEMO snapshot used only in preview mode.
 const DATA = {
   sources: [{"id":"ie-politics","name":"The Indian Express — Politics","url":"https://indianexpress.com/section/politics/feed/","language":"en","beat":"politics","tier":"high","ownership_group":"indianexpress.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"ie-political-pulse","name":"The Indian Express — Political Pulse","url":"https://indianexpress.com/section/political-pulse/feed/","language":"en","beat":"party_organization","tier":"high","ownership_group":"indianexpress.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"ie-elections","name":"The Indian Express — Elections","url":"https://indianexpress.com/elections/feed/","language":"en","beat":"elections","tier":"high","ownership_group":"indianexpress.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"ie-governance","name":"The Indian Express — Governance","url":"https://indianexpress.com/section/governance/feed/","language":"en","beat":"governance","tier":"high","ownership_group":"indianexpress.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"hindu-national","name":"The Hindu — National","url":"https://www.thehindu.com/news/national/feeder/default.rss","language":"en","beat":"national_politics","tier":"high","ownership_group":"thehindu.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"hindu-tamilnadu","name":"The Hindu — Tamil Nadu","url":"https://www.thehindu.com/news/national/tamil-nadu/feeder/default.rss","language":"en","beat":"state_politics","tier":"high","ownership_group":"thehindu.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"ht-india","name":"Hindustan Times — India","url":"https://www.hindustantimes.com/feeds/rss/india-news/rssfeed.xml","language":"en","beat":"national_politics","tier":"high","ownership_group":"ht-media","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"indiatoday-india","name":"India Today — India","url":"https://www.indiatoday.in/rss/1206578","language":"en","beat":"national_politics","tier":"medium","ownership_group":"india-today-group","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"news18-india","name":"News18 — India","url":"https://www.news18.com/commonfeeds/v1/eng/rss/india.xml","language":"en","beat":"national_politics","tier":"medium","ownership_group":"network18","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"bbc-india","name":"BBC News — India","url":"https://feeds.bbci.co.uk/news/world/asia/india/rss.xml","language":"en","beat":"india_international","tier":"high","ownership_group":"bbc","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"guardian-india","name":"The Guardian — India","url":"https://www.theguardian.com/world/india/rss","language":"en","beat":"international_coverage","tier":"high","ownership_group":"theguardian.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"inn-politics","name":"India News Network — Politics","url":"https://www.indianewsnetwork.com/rss.en.politics.xml","language":"en","beat":"politics","tier":"medium","ownership_group":"indianewsnetwork.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"inn-diplomacy","name":"India News Network — Diplomacy","url":"https://www.indianewsnetwork.com/rss.en.diplomacy.xml","language":"en","beat":"foreign_policy","tier":"medium","ownership_group":"indianewsnetwork.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"bbc-hindi","name":"BBC Hindi","url":"https://feeds.bbci.co.uk/hindi/rss.xml","language":"hi","beat":"national_politics","tier":"high","ownership_group":"bbc","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"aajtak-hindi","name":"Aaj Tak — Top Stories","url":"https://www.aajtak.in/rssfeeds?id=home","language":"hi","beat":"national_politics","tier":"medium","ownership_group":"india-today-group","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"amarujala-hindi","name":"Amar Ujala — Breaking News","url":"https://www.amarujala.com/rss/breaking-news.xml","language":"hi","beat":"national_politics","tier":"medium","ownership_group":"amarujala.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"bhaskar-national","name":"Dainik Bhaskar — National","url":"https://www.bhaskar.com/rss-v1--category-1061.xml","language":"hi","beat":"national_politics","tier":"medium","ownership_group":"bhaskar.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"bbc-tamil","name":"BBC Tamil","url":"https://feeds.bbci.co.uk/tamil/rss.xml","language":"ta","beat":"state_politics","tier":"high","ownership_group":"bbc","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"oneindia-tamil","name":"Oneindia Tamil — News","url":"https://tamil.oneindia.com/rss/feeds/tamil-news-fb.xml","language":"ta","beat":"state_politics","tier":"medium","ownership_group":"oneindia.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"bbc-bangla","name":"BBC Bangla","url":"https://feeds.bbci.co.uk/bengali/rss.xml","language":"bn","beat":"state_politics","tier":"high","ownership_group":"bbc","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"theprint-politics","name":"ThePrint — Politics","url":"https://theprint.in/category/politics/feed/","language":"en","beat":"politics","tier":"high","ownership_group":"theprint.in","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"et-politics","name":"The Economic Times — Politics & Nation","url":"https://economictimes.indiatimes.com/news/politics-and-nation/rssfeeds/1052732854.cms","language":"en","beat":"politics","tier":"high","ownership_group":"times-group","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"toi-india","name":"The Times of India — India","url":"https://timesofindia.indiatimes.com/rssfeeds/-2128936835.cms","language":"en","beat":"national_politics","tier":"medium","ownership_group":"times-group","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"livemint-politics","name":"Mint — Politics","url":"https://www.livemint.com/rss/politics","language":"en","beat":"politics","tier":"high","ownership_group":"ht-media","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"thequint-news","name":"The Quint — News","url":"https://www.thequint.com/stories.rss?section=news","language":"en","beat":"national_politics","tier":"medium","ownership_group":"thequint.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"frontline","name":"Frontline","url":"https://frontline.thehindu.com/feeder/default.rss","language":"en","beat":"politics","tier":"high","ownership_group":"thehindu.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"hindu-elections","name":"The Hindu — Elections","url":"https://www.thehindu.com/elections/feeder/default.rss","language":"en","beat":"elections","tier":"high","ownership_group":"thehindu.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"abplive-india","name":"ABP Live — India","url":"https://www.abplive.com/news/india/feed","language":"hi","beat":"national_politics","tier":"medium","ownership_group":"abplive.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"tv9hindi-india","name":"TV9 Bharatvarsh — India","url":"https://www.tv9hindi.com/india/feed","language":"hi","beat":"national_politics","tier":"medium","ownership_group":"tv9hindi.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"thewire-feed","name":"The Wire","url":"https://cms.thewire.in/feed","language":"en","beat":"politics","tier":"high","ownership_group":"thewire","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"scroll-feed","name":"Scroll","url":"https://feeds.feedburner.com/ScrollinArticles.rss","language":"en","beat":"national_politics","tier":"high","ownership_group":"scroll.in","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"jagran-national","name":"Dainik Jagran — National","url":"https://rss.jagran.com/rss/news/national.xml","language":"hi","beat":"national_politics","tier":"medium","ownership_group":"jagran.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"deccanherald-india","name":"Deccan Herald — India","url":"https://www.deccanherald.com/stories.rss?section=india","language":"en","beat":"national_politics","tier":"high","ownership_group":"deccanherald.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"dinamani-all","name":"Dinamani","url":"https://www.dinamani.com/stories.rss","language":"ta","beat":"state_politics","tier":"medium","ownership_group":"nie-group","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"indiatv-top","name":"India TV — Top stories","url":"https://www.indiatvnews.com/rssnews/topstory.xml","language":"en","beat":"national_politics","tier":"medium","ownership_group":"india-tv","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"indiatv-hindi","name":"India TV Hindi — Top stories","url":"https://www.indiatv.in/rssnews/topstory.xml","language":"hi","beat":"national_politics","tier":"medium","ownership_group":"india-tv","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"newsonair-national","name":"All India Radio News — National","url":"https://newsonair.gov.in/category/national/feed/","language":"en","beat":"governance","tier":"high","ownership_group":"prasar-bharati","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"ndtv-india","name":"NDTV — India","url":"https://feeds.feedburner.com/ndtvnews-india-news","language":"en","beat":"national_politics","tier":"high","ownership_group":"ndtv","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"ndtv-hindi-india","name":"NDTV India (Hindi) — India","url":"https://feeds.feedburner.com/ndtvkhabar-india","language":"hi","beat":"national_politics","tier":"high","ownership_group":"ndtv","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"nationalherald-politics","name":"National Herald — Politics","url":"https://www.nationalheraldindia.com/stories.rss?section=politics","language":"en","beat":"politics","tier":"medium","ownership_group":"national-herald","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"onmanorama-india","name":"Onmanorama — India","url":"https://www.onmanorama.com/topic/destination/4/india.feeds.rss.xml","language":"en","beat":"national_politics","tier":"medium","ownership_group":"manorama-group","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"news18-politics","name":"News18 — Politics","url":"https://www.news18.com/commonfeeds/v1/eng/rss/politics.xml","language":"en","beat":"politics","tier":"medium","ownership_group":"network18","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"news18-hindi-nation","name":"News18 Hindi — Nation","url":"https://hindi.news18.com/rss/khabar/nation/nation.xml","language":"hi","beat":"national_politics","tier":"medium","ownership_group":"network18","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"theprint-india","name":"ThePrint — India","url":"https://theprint.in/category/india/feed/","language":"en","beat":"national_politics","tier":"high","ownership_group":"theprint.in","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"timesnow-india","name":"Times Now — India","url":"https://www.timesnownews.com/feeds/gns-en-india.xml","language":"en","beat":"national_politics","tier":"medium","ownership_group":"times-group","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"fpj-india","name":"Free Press Journal — India","url":"https://www.freepressjournal.in/stories.rss?section=india","language":"en","beat":"national_politics","tier":"medium","ownership_group":"freepressjournal.in","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"middday-india","name":"Mid-day — India","url":"https://www.mid-day.com/Resources/midday/rss/india-news.xml","language":"en","beat":"national_politics","tier":"medium","ownership_group":"mid-day.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"barandbench","name":"Bar & Bench","url":"https://www.barandbench.com/stories.rss","language":"en","beat":"courts","tier":"high","ownership_group":"barandbench.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"newslaundry","name":"Newslaundry","url":"https://www.newslaundry.com/stories.rss","language":"en","beat":"politics","tier":"medium","ownership_group":"newslaundry.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"opindia","name":"OpIndia","url":"https://www.opindia.com/feed/","language":"en","beat":"politics","tier":"medium","ownership_group":"opindia.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"indiacom","name":"India.com — News","url":"https://www.india.com/feed/","language":"en","beat":"national_politics","tier":"medium","ownership_group":"zee","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"hindu-kerala","name":"The Hindu — Kerala","url":"https://www.thehindu.com/news/national/kerala/feeder/default.rss","language":"en","beat":"state_politics","tier":"high","ownership_group":"thehindu.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"hindu-karnataka","name":"The Hindu — Karnataka","url":"https://www.thehindu.com/news/national/karnataka/feeder/default.rss","language":"en","beat":"state_politics","tier":"high","ownership_group":"thehindu.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"hindu-andhra","name":"The Hindu — Andhra Pradesh","url":"https://www.thehindu.com/news/national/andhra-pradesh/feeder/default.rss","language":"en","beat":"state_politics","tier":"high","ownership_group":"thehindu.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"hindu-telangana","name":"The Hindu — Telangana","url":"https://www.thehindu.com/news/national/telangana/feeder/default.rss","language":"en","beat":"state_politics","tier":"high","ownership_group":"thehindu.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"hindu-otherstates","name":"The Hindu — Other States","url":"https://www.thehindu.com/news/national/other-states/feeder/default.rss","language":"en","beat":"state_politics","tier":"high","ownership_group":"thehindu.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"telanganatoday","name":"Telangana Today","url":"https://telanganatoday.com/feed","language":"en","beat":"state_politics","tier":"medium","ownership_group":"telanganatoday.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"siasat","name":"The Siasat Daily","url":"https://www.siasat.com/feed/","language":"en","beat":"state_politics","tier":"medium","ownership_group":"siasat.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"southfirst","name":"The South First","url":"https://thesouthfirst.com/feed/","language":"en","beat":"state_politics","tier":"medium","ownership_group":"thesouthfirst.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"mathrubhumi-en","name":"Mathrubhumi English","url":"https://english.mathrubhumi.com/rss","language":"en","beat":"state_politics","tier":"medium","ownership_group":"mathrubhumi.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"nenow","name":"Northeast Now","url":"https://nenow.in/feed","language":"en","beat":"state_politics","tier":"medium","ownership_group":"nenow.in","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"sentinel-assam","name":"The Sentinel (Assam)","url":"https://www.sentinelassam.com/stories.rss","language":"en","beat":"state_politics","tier":"medium","ownership_group":"sentinelassam.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"greaterkashmir","name":"Greater Kashmir","url":"https://www.greaterkashmir.com/rss","language":"en","beat":"state_politics","tier":"medium","ownership_group":"greaterkashmir.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"kashmirobserver","name":"Kashmir Observer","url":"https://kashmirobserver.net/feed/","language":"en","beat":"state_politics","tier":"medium","ownership_group":"kashmirobserver.net","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"odishatv","name":"OdishaTV","url":"https://odishatv.in/feed","language":"en","beat":"state_politics","tier":"medium","ownership_group":"odishatv.in","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"prabhatkhabar","name":"Prabhat Khabar","url":"https://www.prabhatkhabar.com/feed","language":"hi","beat":"state_politics","tier":"medium","ownership_group":"prabhatkhabar.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"navjivan","name":"Navjivan","url":"https://www.navjivanindia.com/stories.rss","language":"hi","beat":"politics","tier":"medium","ownership_group":"national-herald","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"sangbadpratidin","name":"Sangbad Pratidin","url":"https://www.sangbadpratidin.in/feed/","language":"bn","beat":"state_politics","tier":"medium","ownership_group":"sangbadpratidin.in","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"prajavani","name":"Prajavani","url":"https://www.prajavani.net/stories.rss","language":"kn","beat":"state_politics","tier":"medium","ownership_group":"deccanherald.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"manorama-ml","name":"Malayala Manorama","url":"https://www.manoramaonline.com/news/latest-news.feeds.rss.xml","language":"ml","beat":"state_politics","tier":"medium","ownership_group":"manorama-group","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"mathrubhumi-ml","name":"Mathrubhumi","url":"https://www.mathrubhumi.com/rss/news","language":"ml","beat":"state_politics","tier":"medium","ownership_group":"mathrubhumi.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"divyabhaskar","name":"Divya Bhaskar","url":"https://www.divyabhaskar.co.in/rss-v1--category-1037.xml","language":"gu","beat":"state_politics","tier":"medium","ownership_group":"bhaskar.com","enabled":true,"fallback":false,"health":"pending","last_success_at":null},{"id":"ndtv-feedburner","name":"NDTV — Top Stories (third-party FeedBurner)","url":"https://feeds.feedburner.com/ndtvnews-top-stories","language":"en","beat":"national_politics","tier":"fallback","ownership_group":"ndtv.com","enabled":false,"fallback":true,"health":"pending","last_success_at":null}],
-  flashes: [{"event_key":"20261205-demo-fictional-coalition-talks-announced-between-318258","status":"published","politics_relevance":0.9,"headline_en":"[DEMO] Fictional coalition talks announced between Demo Party A and Demo Party C","summary_en":"Leaders of the fictional Demo Party A and Demo Party C said they had begun coalition talks, according to the Gamma Times. Sample text only.","original_headline":"BREAKING [DEMO] Fictional Union Demo Ministry announces coalition talks","original_language":"en","published_at":"2026-12-05T18:16:48.147Z","event_at":null,"updated_at":"2026-12-05T18:28:48.163Z","source":{"id":"demo-gamma","name":"DEMO Gamma Times (fictional)","tier":"high","url":"https://gamma.example.org/demo/155e695441"},"verification_status":"corroborated","related_sources":[{"id":"demo-alpha","name":"DEMO Alpha Gazette (fictional)","tier":"high","url":"https://alpha.example.org/demo/448175b64a","headline":"[DEMO] Demo Party A, Demo Party C open coalition talks","published_at":"2026-12-05T18:20:48.147Z","independent_group":"alpha.example.org"}],"entities":{"people":[],"parties":["Demo Party A","Demo Party C"],"organizations":[],"locations":["Demo Capital"]},"states":[],"topics":["parties_leaders","parliament_government"],"urgency":"breaking","sentiment":"neutral","ministries":[],"source_languages":["en"],"key_points":[],"why_it_matters":"Example of a breaking flash corroborated by independent outlets.","caveat":null,"revision":1,"is_demo":true,"ai_generated":true},{"event_key":"20261205-demo-protest-fictional-demo-town-tension-ad1d63","status":"published","politics_relevance":0.9,"headline_en":"[DEMO] Protest reported in fictional Demo Town; tension claimed by one outlet","summary_en":"A single fictional Tamil-language outlet reports a protest and tension in Demo Town. No other source has reported it. Sample text only.","original_headline":"[டெமோ] கற்பனை டெமோ நகரில் போராட்டம்: பதற்றம்","original_language":"ta","published_at":"2026-12-05T18:08:48.147Z","event_at":null,"updated_at":"2026-12-05T18:28:48.162Z","source":{"id":"demo-delta","name":"DEMO Delta Seithigal (fictional)","tier":"medium","url":"https://delta.example.org/demo/eafdd04993"},"verification_status":"unverified_single_source","related_sources":[],"entities":{"people":[],"parties":[],"organizations":[],"locations":["Demo Town"]},"states":["Demo State"],"topics":["protests"],"urgency":"developing","sentiment":"negative","ministries":[],"source_languages":["ta"],"key_points":[],"why_it_matters":"Example of a high-stakes claim shown prominently as unverified.","caveat":"UNVERIFIED high-stakes report (unrest) from a single source.","revision":1,"is_demo":true,"ai_generated":true},{"event_key":"20261205-demo-demo-state-assembly-passes-fictional-6902e3","status":"published","politics_relevance":0.9,"headline_en":"[DEMO] Demo State assembly passes fictional Model Water Sharing Bill","summary_en":"According to the fictional Alpha Gazette, the Demo State assembly passed the Model Water Sharing Bill after a day-long debate. This is sample text, not real news.","original_headline":"[DEMO] Fictional Demo State assembly passes Model Water Sharing Bill","original_language":"en","published_at":"2026-12-05T17:38:48.147Z","event_at":null,"updated_at":"2026-12-05T18:28:48.158Z","source":{"id":"demo-alpha","name":"DEMO Alpha Gazette (fictional)","tier":"high","url":"https://alpha.example.org/demo/c6dc958c69"},"verification_status":"corroborated","related_sources":[{"id":"demo-beta","name":"DEMO Beta Samachar (fictional)","tier":"medium","url":"https://beta.example.org/demo/31b381d9f0","headline":"[डेमो] काल्पनिक डेमो राज्य विधानसभा ने मॉडल जल बंटवारा विधेयक पारित किया","published_at":"2026-12-05T17:53:48.147Z","independent_group":"beta.example.org"}],"entities":{"people":[],"parties":["Demo Party A"],"organizations":["Demo State Assembly"],"locations":["Demo City"]},"states":["Demo State"],"topics":["state_politics","parliament_government"],"urgency":"routine","sentiment":"positive","ministries":[],"source_languages":["en","hi"],"key_points":[],"why_it_matters":"Demonstrates how a corroborated legislative flash is displayed.","caveat":null,"revision":1,"is_demo":true,"ai_generated":true},{"event_key":"20261205-demo-demo-party-names-state-unit-e95982","status":"published","politics_relevance":0.9,"headline_en":"[DEMO] Demo Party B names new state unit chief, says party statement","summary_en":"Demo Party B announced a new chief for its Demo State unit, according to a party statement reported by the fictional Gamma Times. Sample text only.","original_headline":"[DEMO] Fictional Demo Party B names new state unit chief","original_language":"en","published_at":"2026-12-05T16:53:48.147Z","event_at":null,"updated_at":"2026-12-05T18:28:48.160Z","source":{"id":"demo-gamma","name":"DEMO Gamma Times (fictional)","tier":"high","url":"https://gamma.example.org/demo/10a32f7fba"},"verification_status":"unverified_single_source","related_sources":[],"entities":{"people":["Demo Person One"],"parties":["Demo Party B"],"organizations":[],"locations":[]},"states":["Demo State"],"topics":["parties_leaders"],"urgency":"routine","sentiment":"neutral","ministries":[],"source_languages":["en"],"key_points":[],"why_it_matters":"Example of a single-source, unverified organisational update.","caveat":null,"revision":1,"is_demo":true,"ai_generated":true},{"event_key":"20261205-demo-election-body-schedules-fictional-bypoll-7447a6","status":"published","politics_relevance":0.9,"headline_en":"[DEMO] Election body schedules fictional bypoll in Demo Constituency","summary_en":"A fictional election body scheduled a bypoll for Demo Constituency, according to a wire report carried by two demo outlets. Sample text only.","original_headline":"[DEMO] Election body schedules fictional bypoll in Demo Constituency (PTI)","original_language":"en","published_at":"2026-12-05T16:18:48.147Z","event_at":null,"updated_at":"2026-12-05T18:28:48.161Z","source":{"id":"demo-alpha","name":"DEMO Alpha Gazette (fictional)","tier":"high","url":"https://alpha.example.org/demo/59f4b97aff","author":"PTI"},"verification_status":"unverified_single_source","related_sources":[{"id":"demo-gamma","name":"DEMO Gamma Times (fictional)","tier":"high","url":"https://gamma.example.org/demo/a533633244","author":"PTI","headline":"[DEMO] Election body schedules fictional bypoll in Demo Constituency","published_at":"2026-12-05T16:23:48.147Z","independent_group":"wire:PTI"}],"entities":{"people":[],"parties":[],"organizations":["Demo Election Body"],"locations":["Demo Constituency"]},"states":["Demo State"],"topics":["elections"],"urgency":"routine","sentiment":"neutral","ministries":[],"source_languages":["en"],"key_points":[],"why_it_matters":"Shows that two outlets carrying the same wire copy count as one source.","caveat":"Multiple outlets carry the same PTI wire report; this is not independent corroboration.","revision":1,"is_demo":true,"ai_generated":true}],
-  revisions: {"20261205-demo-fictional-coalition-talks-announced-between-318258":[{"revision":1,"reason":"demo_seed","actor":"seed","model":null,"created_at":"2026-12-05T18:28:48.163Z","headline_en":"[DEMO] Fictional coalition talks announced between Demo Party A and Demo Party C","verification_status":"corroborated","status":"published"}],"20261205-demo-protest-fictional-demo-town-tension-ad1d63":[{"revision":1,"reason":"demo_seed","actor":"seed","model":null,"created_at":"2026-12-05T18:28:48.162Z","headline_en":"[DEMO] Protest reported in fictional Demo Town; tension claimed by one outlet","verification_status":"unverified_single_source","status":"published"}],"20261205-demo-demo-state-assembly-passes-fictional-6902e3":[{"revision":1,"reason":"demo_seed","actor":"seed","model":null,"created_at":"2026-12-05T18:28:48.158Z","headline_en":"[DEMO] Demo State assembly passes fictional Model Water Sharing Bill","verification_status":"corroborated","status":"published"}],"20261205-demo-demo-party-names-state-unit-e95982":[{"revision":1,"reason":"demo_seed","actor":"seed","model":null,"created_at":"2026-12-05T18:28:48.160Z","headline_en":"[DEMO] Demo Party B names new state unit chief, says party statement","verification_status":"unverified_single_source","status":"published"}],"20261205-demo-election-body-schedules-fictional-bypoll-7447a6":[{"revision":1,"reason":"demo_seed","actor":"seed","model":null,"created_at":"2026-12-05T18:28:48.161Z","headline_en":"[DEMO] Election body schedules fictional bypoll in Demo Constituency","verification_status":"unverified_single_source","status":"published"}]},
+  flashes: [{"event_key":"20261206-demo-fictional-coalition-talks-announced-between-f4f52e","status":"published","politics_relevance":0.9,"headline_en":"[DEMO] Fictional coalition talks announced between Demo Party A and Demo Party C","summary_en":"Leaders of the fictional Demo Party A and Demo Party C said they had begun coalition talks, according to the Gamma Times. Sample text only.","original_headline":"BREAKING [DEMO] Fictional Union Demo Ministry announces coalition talks","original_language":"en","published_at":"2026-12-05T18:33:38.431Z","event_at":null,"updated_at":"2026-12-05T18:45:38.447Z","source":{"id":"demo-gamma","name":"DEMO Gamma Times (fictional)","tier":"high","url":"https://gamma.example.org/demo/155e695441"},"verification_status":"corroborated","related_sources":[{"id":"demo-alpha","name":"DEMO Alpha Gazette (fictional)","tier":"high","url":"https://alpha.example.org/demo/448175b64a","headline":"[DEMO] Demo Party A, Demo Party C open coalition talks","published_at":"2026-12-05T18:37:38.431Z","independent_group":"alpha.example.org"}],"entities":{"people":[],"parties":["Demo Party A","Demo Party C"],"organizations":[],"locations":["Demo Capital"]},"states":[],"topics":["parties_leaders","parliament_government"],"urgency":"breaking","sentiment":"neutral","ministries":[],"source_languages":["en"],"key_points":[],"why_it_matters":"Example of a breaking flash corroborated by independent outlets.","caveat":null,"revision":1,"is_demo":true,"ai_generated":true},{"event_key":"20261205-demo-protest-fictional-demo-town-tension-358e0b","status":"published","politics_relevance":0.9,"headline_en":"[DEMO] Protest reported in fictional Demo Town; tension claimed by one outlet","summary_en":"A single fictional Tamil-language outlet reports a protest and tension in Demo Town. No other source has reported it. Sample text only.","original_headline":"[டெமோ] கற்பனை டெமோ நகரில் போராட்டம்: பதற்றம்","original_language":"ta","published_at":"2026-12-05T18:25:38.431Z","event_at":null,"updated_at":"2026-12-05T18:45:38.445Z","source":{"id":"demo-delta","name":"DEMO Delta Seithigal (fictional)","tier":"medium","url":"https://delta.example.org/demo/eafdd04993"},"verification_status":"unverified_single_source","related_sources":[],"entities":{"people":[],"parties":[],"organizations":[],"locations":["Demo Town"]},"states":["Demo State"],"topics":["protests"],"urgency":"developing","sentiment":"negative","ministries":[],"source_languages":["ta"],"key_points":[],"why_it_matters":"Example of a high-stakes claim shown prominently as unverified.","caveat":"UNVERIFIED high-stakes report (unrest) from a single source.","revision":1,"is_demo":true,"ai_generated":true},{"event_key":"20261205-demo-demo-state-assembly-passes-fictional-3f3958","status":"published","politics_relevance":0.9,"headline_en":"[DEMO] Demo State assembly passes fictional Model Water Sharing Bill","summary_en":"According to the fictional Alpha Gazette, the Demo State assembly passed the Model Water Sharing Bill after a day-long debate. This is sample text, not real news.","original_headline":"[DEMO] Fictional Demo State assembly passes Model Water Sharing Bill","original_language":"en","published_at":"2026-12-05T17:55:38.431Z","event_at":null,"updated_at":"2026-12-05T18:45:38.442Z","source":{"id":"demo-alpha","name":"DEMO Alpha Gazette (fictional)","tier":"high","url":"https://alpha.example.org/demo/c6dc958c69"},"verification_status":"corroborated","related_sources":[{"id":"demo-beta","name":"DEMO Beta Samachar (fictional)","tier":"medium","url":"https://beta.example.org/demo/31b381d9f0","headline":"[डेमो] काल्पनिक डेमो राज्य विधानसभा ने मॉडल जल बंटवारा विधेयक पारित किया","published_at":"2026-12-05T18:10:38.431Z","independent_group":"beta.example.org"}],"entities":{"people":[],"parties":["Demo Party A"],"organizations":["Demo State Assembly"],"locations":["Demo City"]},"states":["Demo State"],"topics":["state_politics","parliament_government"],"urgency":"routine","sentiment":"positive","ministries":[],"source_languages":["en","hi"],"key_points":[],"why_it_matters":"Demonstrates how a corroborated legislative flash is displayed.","caveat":null,"revision":1,"is_demo":true,"ai_generated":true},{"event_key":"20261205-demo-demo-party-names-state-unit-7244c1","status":"published","politics_relevance":0.9,"headline_en":"[DEMO] Demo Party B names new state unit chief, says party statement","summary_en":"Demo Party B announced a new chief for its Demo State unit, according to a party statement reported by the fictional Gamma Times. Sample text only.","original_headline":"[DEMO] Fictional Demo Party B names new state unit chief","original_language":"en","published_at":"2026-12-05T17:10:38.431Z","event_at":null,"updated_at":"2026-12-05T18:45:38.444Z","source":{"id":"demo-gamma","name":"DEMO Gamma Times (fictional)","tier":"high","url":"https://gamma.example.org/demo/10a32f7fba"},"verification_status":"unverified_single_source","related_sources":[],"entities":{"people":["Demo Person One"],"parties":["Demo Party B"],"organizations":[],"locations":[]},"states":["Demo State"],"topics":["parties_leaders"],"urgency":"routine","sentiment":"neutral","ministries":[],"source_languages":["en"],"key_points":[],"why_it_matters":"Example of a single-source, unverified organisational update.","caveat":null,"revision":1,"is_demo":true,"ai_generated":true},{"event_key":"20261205-demo-election-body-schedules-fictional-bypoll-6e64ec","status":"published","politics_relevance":0.9,"headline_en":"[DEMO] Election body schedules fictional bypoll in Demo Constituency","summary_en":"A fictional election body scheduled a bypoll for Demo Constituency, according to a wire report carried by two demo outlets. Sample text only.","original_headline":"[DEMO] Election body schedules fictional bypoll in Demo Constituency (PTI)","original_language":"en","published_at":"2026-12-05T16:35:38.431Z","event_at":null,"updated_at":"2026-12-05T18:45:38.445Z","source":{"id":"demo-alpha","name":"DEMO Alpha Gazette (fictional)","tier":"high","url":"https://alpha.example.org/demo/59f4b97aff","author":"PTI"},"verification_status":"unverified_single_source","related_sources":[{"id":"demo-gamma","name":"DEMO Gamma Times (fictional)","tier":"high","url":"https://gamma.example.org/demo/a533633244","author":"PTI","headline":"[DEMO] Election body schedules fictional bypoll in Demo Constituency","published_at":"2026-12-05T16:40:38.431Z","independent_group":"wire:PTI"}],"entities":{"people":[],"parties":[],"organizations":["Demo Election Body"],"locations":["Demo Constituency"]},"states":["Demo State"],"topics":["elections"],"urgency":"routine","sentiment":"neutral","ministries":[],"source_languages":["en"],"key_points":[],"why_it_matters":"Shows that two outlets carrying the same wire copy count as one source.","caveat":"Multiple outlets carry the same PTI wire report; this is not independent corroboration.","revision":1,"is_demo":true,"ai_generated":true}],
+  revisions: {"20261206-demo-fictional-coalition-talks-announced-between-f4f52e":[{"revision":1,"reason":"demo_seed","actor":"seed","model":null,"created_at":"2026-12-05T18:45:38.447Z","headline_en":"[DEMO] Fictional coalition talks announced between Demo Party A and Demo Party C","verification_status":"corroborated","status":"published"}],"20261205-demo-protest-fictional-demo-town-tension-358e0b":[{"revision":1,"reason":"demo_seed","actor":"seed","model":null,"created_at":"2026-12-05T18:45:38.445Z","headline_en":"[DEMO] Protest reported in fictional Demo Town; tension claimed by one outlet","verification_status":"unverified_single_source","status":"published"}],"20261205-demo-demo-state-assembly-passes-fictional-3f3958":[{"revision":1,"reason":"demo_seed","actor":"seed","model":null,"created_at":"2026-12-05T18:45:38.442Z","headline_en":"[DEMO] Demo State assembly passes fictional Model Water Sharing Bill","verification_status":"corroborated","status":"published"}],"20261205-demo-demo-party-names-state-unit-7244c1":[{"revision":1,"reason":"demo_seed","actor":"seed","model":null,"created_at":"2026-12-05T18:45:38.444Z","headline_en":"[DEMO] Demo Party B names new state unit chief, says party statement","verification_status":"unverified_single_source","status":"published"}],"20261205-demo-election-body-schedules-fictional-bypoll-6e64ec":[{"revision":1,"reason":"demo_seed","actor":"seed","model":null,"created_at":"2026-12-05T18:45:38.445Z","headline_en":"[DEMO] Election body schedules fictional bypoll in Demo Constituency","verification_status":"unverified_single_source","status":"published"}]},
   social: {"accounts":[{"platform":"x","handle":"INCIndia","x_user_id":"1153045459","name":"Indian National Congress","party":"INC"},{"platform":"x","handle":"AamAadmiParty","x_user_id":"711694309","name":"Aam Aadmi Party","party":"AAP"}],"posts":[]},
 };
 // ───────────────────────────────────────────────────────────────────────
@@ -719,9 +763,9 @@ const DATA = {
       f.from || f.to ? h('button', { type: 'button', class: 'text', onclick: () => setRange('', '') }, 'Clear dates') : null,
       h('button', { type: 'button', class: 'dl', title: 'Download the stories shown (with the current dates, search and sentiment) as an Excel file',
         onclick: async (e) => {
-          if (busy.v) return; busy.v = true; const b = e.currentTarget; const txt = b.textContent; b.textContent = 'Preparing…';
-          try { downloadExcel(await allMatching()); } catch (err) { alert(`Download failed: ${err.message}`); } finally { busy.v = false; b.textContent = txt; }
-        } }, 'Download Excel'));
+          if (busy.v) return; busy.v = true; const b = e.currentTarget; const txt = [...b.childNodes]; b.replaceChildren('Preparing…');
+          try { downloadExcel(await allMatching()); } catch (err) { alert(`Download failed: ${err.message}`); } finally { busy.v = false; b.replaceChildren(...txt); }
+        } }, h('span', { class: 'lg' }, 'Download Excel'), h('span', { class: 'sm' }, '↓ Excel')));
   }
   async function allMatching() {
     let out = [...state.flashes]; let cursor = state.cursor; let guard = 0;

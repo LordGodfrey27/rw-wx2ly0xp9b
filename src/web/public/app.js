@@ -302,9 +302,9 @@
       f.from || f.to ? h('button', { type: 'button', class: 'text', onclick: () => setRange('', '') }, 'Clear dates') : null,
       h('button', { type: 'button', class: 'dl', title: 'Download the stories shown (with the current dates, search and sentiment) as an Excel file',
         onclick: async (e) => {
-          if (busy.v) return; busy.v = true; const b = e.currentTarget; const txt = b.textContent; b.textContent = 'Preparing…';
-          try { downloadExcel(await allMatching()); } catch (err) { alert(`Download failed: ${err.message}`); } finally { busy.v = false; b.textContent = txt; }
-        } }, 'Download Excel'));
+          if (busy.v) return; busy.v = true; const b = e.currentTarget; const txt = [...b.childNodes]; b.replaceChildren('Preparing…');
+          try { downloadExcel(await allMatching()); } catch (err) { alert(`Download failed: ${err.message}`); } finally { busy.v = false; b.replaceChildren(...txt); }
+        } }, h('span', { class: 'lg' }, 'Download Excel'), h('span', { class: 'sm' }, '↓ Excel')));
   }
   async function allMatching() {
     let out = [...state.flashes]; let cursor = state.cursor; let guard = 0;

@@ -1,4 +1,4 @@
-# Raisina Wire
+# Live Wire
 
 _Public name of the India Politics Flash project._
 

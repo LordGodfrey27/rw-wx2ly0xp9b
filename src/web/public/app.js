@@ -1,4 +1,4 @@
-// Raisina Wire — public client (minimal single-column live page).
+// Live Wire — public client (minimal single-column live page).
 // All feed-derived text is inserted with textContent; no innerHTML.
 (() => {
   'use strict';
@@ -59,7 +59,7 @@
     return zip([
       ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
       ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
-      ['xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Raisina Wire" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+      ['xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Live Wire" sheetId="1" r:id="rId1"/></sheets></workbook>'],
       ['xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
       ['xl/styles.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><u/><sz val="11"/><color rgb="FF1F3A68"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F3A68"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
       ['xl/worksheets/sheet1.xml', sheet],
@@ -83,7 +83,7 @@
     const to = state.filters.to || (list.length ? istDate(new Date(when(list[0]))) : istDate(new Date()));
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `Raisina-Wire_${from === to ? from : `${from}_to_${to}`}.xlsx`;
+    a.download = `Live-Wire_${from === to ? from : `${from}_to_${to}`}.xlsx`;
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
@@ -160,10 +160,16 @@
     const clock = h('span', { class: 'clock' });
     const tick = () => { clock.textContent = new Intl.DateTimeFormat('en-IN', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()) + ' IST'; };
     tick(); setInterval(tick, 15_000);
-    return h('header', { class: 'top' },
-      h('a', { class: 'brand', href: '/' }, 'Raisina Wire'),
+    // Heartbeat line under the header: a quiet base trace with a red pulse sweeping across it every few seconds.
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'beat'); svg.setAttribute('viewBox', '0 0 720 28'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
+    const d = 'M0 18 H300 L312 18 L320 6 L330 26 L340 2 L350 22 L358 18 H720';
+    for (const cls of ['beat-base', 'beat-sweep']) { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('class', cls); p.setAttribute('pathLength', '1000'); svg.append(p); }
+    return h('div', { class: 'masthead' }, h('header', { class: 'top' },
+      h('a', { class: 'brand', href: '/', 'aria-label': 'Live Wire — home' }, h('span', { class: 'beacon', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), h('span', { class: 'word' }, 'Live ', h('b', {}, 'Wire'))),
       h('span', { class: 'status', id: 'status' }, h('span', { class: 'dot', id: 'dot', 'aria-hidden': 'true' }), h('span', { id: 'status-text' }, 'Connecting')),
-      clock);
+      clock), svg);
   }
   function stateLine() {
     return h('p', { class: 'stale', id: 'stale', role: 'status', hidden: true });
@@ -186,6 +192,7 @@
     if (!dot || !txt) return;
     const stale = state.status?.stale;
     dot.className = `dot ${stale ? 'is-stale' : state.mode === 'stream' || state.mode === 'polling' ? 'is-live' : ''}`;
+    document.documentElement.classList.toggle('feed-stale', !!stale);
     const last = state.status?.ingest?.last_successful_poll_at;
     const live = state.mode === 'stream' || state.mode === 'polling';
     txt.textContent = stale ? 'Delayed' : live ? `Live${last ? ` · updated ${ago(last)}` : ''}` : state.mode === 'offline' ? 'Offline' : 'Connecting';
@@ -426,7 +433,7 @@
     const when = (f) => f.published_at || f.updated_at;
     const sorted = [...list].sort((a, b) => (Date.parse(when(b)) || 0) - (Date.parse(when(a)) || 0));
     const now = new Intl.DateTimeFormat('en-IN', { timeZone: TZ, day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date());
-    let body = p('Title', t('Raisina Wire — Briefing note')) + p('Sub', t(`${sorted.length} selected stor${sorted.length === 1 ? 'y' : 'ies'} · prepared ${now} IST`));
+    let body = p('Title', t('Live Wire — Briefing note')) + p('Sub', t(`${sorted.length} selected stor${sorted.length === 1 ? 'y' : 'ies'} · prepared ${now} IST`));
     sorted.forEach((f, i) => {
       const meta = [f.source?.name + (f.related_sources?.length ? ` + ${f.related_sources.length} more` : ''), when(f) ? `${fmt(when(f))}` : '', VER_LABEL[f.verification_status] && f.verification_status !== 'unverified_single_source' ? VER_LABEL[f.verification_status] : '',
         f.sentiment ? `Tone: ${f.sentiment}` : '', f.govt_stance && f.govt_stance !== 'not_applicable' ? STANCE_LABEL[f.govt_stance] : '', f.ministries?.length ? f.ministries.join(', ') : ''].filter(Boolean).join(' · ');
@@ -450,7 +457,7 @@
       ['word/_rels/document.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rS" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rN" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>${rels.join('')}</Relationships>`],
     ], 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = `Raisina-Wire-Brief_${istDate(new Date())}.docx`;
+    a.href = URL.createObjectURL(blob); a.download = `Live-Wire-Brief_${istDate(new Date())}.docx`;
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 
@@ -478,7 +485,7 @@
           h('select', { 'aria-label': 'Choose day', onchange: (e) => VIEW_LOADERS.briefing(e.target.value) },
             ...days.map((x) => { const info = index.days[x] || {}; const label = new Intl.DateTimeFormat('en-IN', { timeZone: TZ, day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${x}T12:00:00+05:30`));
               return h('option', { value: x, selected: x === d || null }, info.partial ? `${x === istDate(new Date()) ? 'Today' : label} — so far (${hm(info.as_of)})` : label); })),
-          h('a', { class: 'dl', href: `briefing/${d}.docx`, download: `Raisina-Wire-Briefing_${d}.docx` }, 'Download Word'))),
+          h('a', { class: 'dl', href: `briefing/${d}.docx`, download: `Live-Wire-Briefing_${d}.docx` }, 'Download Word'))),
       b.partial ? h('p', { class: 'inprogress' }, `Day in progress — covers reporting up to ${hm(b.generated_at)} IST. Updated about every hour; the final edition follows at 8 AM tomorrow.`) : null,
       b.analysis_as_of ? h('p', { class: 'meta' }, `Analysis as of ${hm(b.analysis_as_of)} IST; story counts as of ${hm(b.generated_at)} IST.`) : null,
       a ? [h('h3', {}, 'Executive summary'), ul(a.executive_summary),
@@ -722,7 +729,7 @@
         return;
       }
       const f = d.flash;
-      document.title = `${f.headline_en} — Raisina Wire`;
+      document.title = `${f.headline_en} — Live Wire`;
       box.replaceChildren(back, flashItem(f, { detail: true }),
         h('h3', { class: 'day' }, 'Reports'),
         h('ul', { class: 'reports' }, ...[{ ...f.source, headline: f.original_headline, published_at: f.published_at, independent_group: 'primary' }, ...f.related_sources].map((s) =>

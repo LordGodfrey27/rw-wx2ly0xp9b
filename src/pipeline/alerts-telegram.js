@@ -29,7 +29,7 @@ async function resolveChat(db, token, env, fetchImpl) {
   if (!first) return null;
   const chat = { id: String(first.id), name: [first.first_name, first.last_name].filter(Boolean).join(' ') || first.username || 'private chat' };
   db.run("INSERT OR REPLACE INTO meta(k, v) VALUES ('telegram_chat', ?)", JSON.stringify(chat));
-  await tg(token, 'sendMessage', { chat_id: chat.id, text: 'Raisina Wire alerts are connected. You will get a message when a new story matches your watchlist.' }, fetchImpl);
+  await tg(token, 'sendMessage', { chat_id: chat.id, text: 'Live Wire alerts are connected. You will get a message when a new story matches your watchlist.' }, fetchImpl);
   return { ...chat, how: 'adopted' };
 }
 

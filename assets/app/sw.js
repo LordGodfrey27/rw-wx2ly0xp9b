@@ -1,6 +1,6 @@
-// Raisina Wire service worker: lets the installed app open instantly and show the last stories when offline.
+// Live Wire service worker: lets the installed app open instantly and show the last stories when offline.
 // News freshness is never faked: data is always fetched from the network first; the cached copy is only a fallback.
-const CACHE = 'rw-v1';
+const CACHE = 'lw-v2';
 const SHELL = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {

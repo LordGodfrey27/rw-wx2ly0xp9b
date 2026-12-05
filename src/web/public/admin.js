@@ -31,7 +31,7 @@
 
   function mast() {
     return h('header', { class: 'masthead' }, h('div', { class: 'masthead-inner' },
-      h('a', { class: 'wordmark', href: '/admin' }, 'Raisina Wire ', h('span', {}, '· admin')),
+      h('a', { class: 'wordmark', href: '/admin' }, 'Live Wire ', h('span', {}, '· admin')),
       h('a', { class: 'mast-link', href: '/' }, 'Public site'),
       me ? h('span', { class: 'clock' }, `${me.user} (${me.role})`) : null,
       me ? h('button', { class: 'btn secondary small', onclick: async () => { await api('/admin/api/logout', {}); location.href = '/admin/login'; } }, 'Sign out') : null));

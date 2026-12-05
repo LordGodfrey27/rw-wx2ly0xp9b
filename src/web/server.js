@@ -163,13 +163,13 @@ export function createServer({ db, cfg = defaultConfig } = {}) {
   const route = (method, pattern, handler) => routes.push({ method, re: new RegExp(`^${pattern.replace(/:(\w+)/g, '(?<$1>[^/]+)')}$`), handler });
 
   // Pages
-  route('GET', '/', (req, res) => send(res, 200, page('Raisina Wire', 'public', ['app.js'], '<div id="app"></div>')));
-  route('GET', '/flash/:key', (req, res) => send(res, 200, page('Raisina Wire — Story', 'public', ['app.js'], '<div id="app"></div>')));
-  route('GET', '/sources', (req, res) => send(res, 200, page('Raisina Wire — Sources & System Health', 'public', ['app.js'], '<div id="app"></div>')));
-  route('GET', '/admin/login', (req, res) => send(res, 200, page('Admin sign-in — Raisina Wire', 'admin', ['admin.js'], '<div id="admin"></div>')));
+  route('GET', '/', (req, res) => send(res, 200, page('Live Wire', 'public', ['app.js'], '<div id="app"></div>')));
+  route('GET', '/flash/:key', (req, res) => send(res, 200, page('Live Wire — Story', 'public', ['app.js'], '<div id="app"></div>')));
+  route('GET', '/sources', (req, res) => send(res, 200, page('Live Wire — Sources & System Health', 'public', ['app.js'], '<div id="app"></div>')));
+  route('GET', '/admin/login', (req, res) => send(res, 200, page('Admin sign-in — Live Wire', 'admin', ['admin.js'], '<div id="admin"></div>')));
   route('GET', '/admin', (req, res) => {
     if (!session(req)) return send(res, 302, '', { location: '/admin/login' });
-    send(res, 200, page('Admin — Raisina Wire', 'admin', ['admin.js'], '<div id="admin"></div>'));
+    send(res, 200, page('Admin — Live Wire', 'admin', ['admin.js'], '<div id="admin"></div>'));
   });
 
   // Health

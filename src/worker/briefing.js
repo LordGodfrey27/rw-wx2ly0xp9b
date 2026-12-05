@@ -120,7 +120,7 @@ const pct = (n, d) => (d ? `${Math.round((n / d) * 100)}%` : '—');
 export function briefingDocx(b) {
   const s = b.stats; const a = b.analysis;
   const blocks = [
-    { title: 'Raisina Wire — Daily Political Briefing' },
+    { title: 'Live Wire — Daily Political Briefing' },
     ...(b.partial ? [{ p: [{ text: `Day in progress — covers reporting up to ${new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(b.generated_at))} IST. The final edition follows at 8 AM tomorrow.`, italic: true, color: '8A4B08' }] }] : []),
     { subtitle: `${longDate(b.day)} · ${s.stories} stories from ${s.reports} reports · prepared ${new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(b.generated_at))} IST` },
   ];
@@ -162,8 +162,8 @@ export function briefingDocx(b) {
     blocks.push({ small: [{ text: t.outlet || 'Report', link: t.url }, t.also ? ` + ${t.also} more outlet${t.also > 1 ? 's' : ''}` : '', ` · Tone: ${t.tone}`, t.stance ? ` · Coverage of Govt: ${STANCE[t.stance]}` : ''] });
     for (const p of t.points) blocks.push({ bullet: p });
   }
-  blocks.push({ spacer: true }, { small: 'Prepared automatically by Raisina Wire from public reporting by Indian news outlets. Summaries and coverage ratings are machine-assisted; verify against the linked sources before relying on them.' });
-  return buildDocx(blocks, { title: `Raisina Wire briefing ${b.day}` });
+  blocks.push({ spacer: true }, { small: 'Prepared automatically by Live Wire from public reporting by Indian news outlets. Summaries and coverage ratings are machine-assisted; verify against the linked sources before relying on them.' });
+  return buildDocx(blocks, { title: `Live Wire briefing ${b.day}` });
 }
 
 /**

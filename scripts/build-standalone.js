@@ -221,7 +221,7 @@ const APP_HEAD = `<meta name="theme-color" content="#0b1a30">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Raisina Wire">
+<meta name="apple-mobile-web-app-title" content="Live Wire">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 `;
 if (staticDir) {
@@ -229,7 +229,7 @@ if (staticDir) {
   fs.mkdirSync(staticDir, { recursive: true });
   for (const f of fs.readdirSync(appDir)) fs.copyFileSync(path.join(appDir, f), path.resolve(staticDir, f));
   fs.writeFileSync(path.resolve(staticDir, 'manifest.webmanifest'), JSON.stringify({
-    id: './', name: 'Raisina Wire', short_name: 'Raisina Wire',
+    id: './', name: 'Live Wire', short_name: 'Live Wire',
     description: "Live, neutral flashes on Indian politics from across India's newsrooms.",
     start_url: './', scope: './', display: 'standalone', orientation: 'portrait',
     background_color: '#ffffff', theme_color: '#0b1a30', lang: 'en-IN', categories: ['news'],
@@ -246,11 +246,11 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Raisina Wire</title>
+<title>Live Wire</title>
 ${staticDir ? APP_HEAD : ''}<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap">
 <!--
-  Raisina Wire — standalone page (editable).
+  Live Wire — standalone page (editable).
   • Edit the design in <style> below, the behaviour in the <script>, and the settings in CONFIG.
   • CONFIG.API_BASE = ''                      -> preview with embedded fictional DEMO data (opens from disk).
   • CONFIG.API_BASE = 'https://your-domain'   -> live data + realtime updates from your deployed server.

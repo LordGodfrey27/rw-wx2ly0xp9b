@@ -1,7 +1,11 @@
 # Checks candidate feeds from GitHub's network before they are added to the catalog.
 name: Probe candidate feeds
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      file:
+        description: Candidate list to probe
+        default: config/candidate-feeds.json
   push:
     branches: [main]
     paths: [config/candidate-feeds.json, scripts/probe-feeds.js]
@@ -16,6 +20,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: node --disable-warning=ExperimentalWarning scripts/probe-feeds.js config/candidate-feeds.json
+      - run: node --disable-warning=ExperimentalWarning scripts/probe-feeds.js ${{ inputs.file || 'config/candidate-feeds.json' }}
         env:
           FEED_USER_AGENT: IndiaPoliticsFlashBot/1.0 (+https://github.com/${{ github.repository }})

@@ -141,8 +141,7 @@
    "poll_interval_minutes": 5,
    "enabled": true,
    "source_type": "publisher_rss",
-   "verification_state": "candidate_verify_on_deploy",
-   "scope": "international"
+   "verification_state": "candidate_verify_on_deploy"
   },
   {
    "id": "guardian-india",
@@ -154,8 +153,7 @@
    "poll_interval_minutes": 5,
    "enabled": true,
    "source_type": "publisher_rss",
-   "verification_state": "candidate_verify_on_deploy",
-   "scope": "international"
+   "verification_state": "candidate_verify_on_deploy"
   },
   {
    "id": "inn-politics",

@@ -181,6 +181,7 @@ export async function buildFlash(db, eventId, { llm = null, cfg = {}, reason = '
     summary_en: truncate(override.summary_en || synth?.summary_en || primary.enr.summary_en, 500),
     original_headline: primary.title,
     original_language: primary.language,
+    scope: event.scope === 'international' ? 'international' : 'india',
     published_at: primary.published_at || null,
     event_at: sources.map((s) => s.enr.event_at).find(Boolean) || null,
     updated_at: new Date().toISOString(),

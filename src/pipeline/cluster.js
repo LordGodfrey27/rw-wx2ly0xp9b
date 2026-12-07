@@ -70,13 +70,16 @@ It is the SAME story when the report is mainly about the same specific developme
 It is NOT the same story when it merely involves the same people, party, place or topic, or reports a clearly new development (a different event, a new decision, a separate statement on another matter).
 Reply with ONLY {"match": <number of the existing story>} or {"match": null}.`;
 
+/** India or international: stories from foreign outlets never merge with Indian ones. */
+export const scopeOf = (db, article) => (article?.feed_id == null ? 'india' : db.get('SELECT scope FROM feed_source WHERE id = ?', article.feed_id)?.scope || 'india');
+
 export function lateCandidates(db, article, enr, { limit = 8 } = {}) {
   const pubAt = article.published_at || article.fetched_at;
   const since = new Date(new Date(pubAt).getTime() - LATE_WINDOW_HOURS * 3600_000).toISOString();
   const mine = entityKeys(enr.entities);
   const mt = matchTokens(enr);
   const rows = db.all(`SELECT e.id, e.match_tokens, e.entities_json, f.payload_json FROM news_event e JOIN flash f ON f.event_id = e.id
-      WHERE e.last_article_at >= ? AND e.is_demo = ? AND f.status = 'published'`, since, article.is_demo ? 1 : 0);
+      WHERE e.last_article_at >= ? AND e.is_demo = ? AND e.scope = ? AND f.status = 'published'`, since, article.is_demo ? 1 : 0, scopeOf(db, article));
   const out = [];
   for (const r of rows) {
     const ee = JSON.parse(r.entities_json);
@@ -92,7 +95,7 @@ export function lateCandidates(db, article, enr, { limit = 8 } = {}) {
 export function headlineMatch(db, article, enr) {
   const pubAt = article.published_at || article.fetched_at;
   const since = new Date(new Date(pubAt).getTime() - WINDOW_HOURS * 3600_000).toISOString();
-  const cands = db.all('SELECT id, match_tokens, entities_json FROM news_event WHERE last_article_at >= ? AND is_demo = ?', since, article.is_demo ? 1 : 0);
+  const cands = db.all('SELECT id, match_tokens, entities_json FROM news_event WHERE last_article_at >= ? AND is_demo = ? AND scope = ?', since, article.is_demo ? 1 : 0, scopeOf(db, article));
   return cands.some((c) => eventScore(enr, JSON.parse(c.match_tokens), JSON.parse(c.entities_json)) >= MATCH_THRESHOLD);
 }
 
@@ -114,7 +117,8 @@ export function assignEvent(db, article, enr, { forceEventId = null } = {}) {
   const now = new Date().toISOString();
   const pubAt = article.published_at || article.fetched_at;
   const since = new Date(new Date(pubAt).getTime() - WINDOW_HOURS * 3600_000).toISOString();
-  const cands = db.all('SELECT id, match_tokens, entities_json FROM news_event WHERE last_article_at >= ? AND is_demo = ?', since, article.is_demo ? 1 : 0);
+  const scope = scopeOf(db, article);
+  const cands = db.all('SELECT id, match_tokens, entities_json FROM news_event WHERE last_article_at >= ? AND is_demo = ? AND scope = ?', since, article.is_demo ? 1 : 0, scope);
   let best = null;
   if (forceEventId) {
     const row = db.get('SELECT id, match_tokens, entities_json FROM news_event WHERE id = ?', forceEventId);
@@ -135,8 +139,8 @@ export function assignEvent(db, article, enr, { forceEventId = null } = {}) {
       db.run('UPDATE news_event SET match_tokens=?, entities_json=?, last_article_at=MAX(last_article_at, ?), updated_at=? WHERE id=?',
         JSON.stringify(merged), JSON.stringify(mergedEnts), pubAt, now, eventId);
     } else {
-      eventId = Number(db.run(`INSERT INTO news_event(event_key, first_seen_at, last_article_at, match_tokens, entities_json, is_demo, created_at, updated_at)
-          VALUES (?,?,?,?,?,?,?,?)`, makeEventKey(enr, pubAt), pubAt, pubAt, JSON.stringify(mt), JSON.stringify(ents), article.is_demo ? 1 : 0, now, now).lastInsertRowid);
+      eventId = Number(db.run(`INSERT INTO news_event(event_key, first_seen_at, last_article_at, match_tokens, entities_json, is_demo, scope, created_at, updated_at)
+          VALUES (?,?,?,?,?,?,?,?,?)`, makeEventKey(enr, pubAt), pubAt, pubAt, JSON.stringify(mt), JSON.stringify(ents), article.is_demo ? 1 : 0, scope, now, now).lastInsertRowid);
     }
     const g = independenceGroup(db, eventId, article, enr);
     db.run('INSERT OR IGNORE INTO event_source(event_id, article_id, independent_group, is_wire, added_at) VALUES (?,?,?,?,?)',

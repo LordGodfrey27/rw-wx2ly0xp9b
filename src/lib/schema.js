@@ -159,6 +159,7 @@ export const FLASH_SCHEMA = {
     govt_stance: { type: 'string', enum: GOVT_STANCE },
     ministries: { type: 'array', maxItems: 6, items: str(60) },
     source_languages: { type: 'array', maxItems: 12, items: str(10) },
+    scope: { type: 'string', enum: ['india', 'international'] },
     caveat: { type: 'string', maxLength: 400, nullable: true },
     revision: { type: 'integer', minimum: 1 },
     is_demo: { type: 'boolean' },

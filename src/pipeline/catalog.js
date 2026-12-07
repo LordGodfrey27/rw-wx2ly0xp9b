@@ -19,7 +19,7 @@ const OWNERSHIP_GROUPS = {
   'tribuneindia.com': 'tribune', 'nationalheraldindia.com': 'national-herald',
   'navjivanindia.com': 'national-herald', 'manoramaonline.com': 'manorama-group', 'divyabhaskar.co.in': 'bhaskar.com', 'prajavani.net': 'deccanherald.com',
   'tv9hindi.com': 'tv9-network', 'tv9marathi.com': 'tv9-network', 'tv9telugu.com': 'tv9-network', 'tv9bangla.com': 'tv9-network', 'tv9kannada.com': 'tv9-network', 'tv9gujarati.com': 'tv9-network',
-  'hindutamil.in': 'thehindu.com',
+  'hindutamil.in': 'thehindu.com', 'thehindubusinessline.com': 'thehindu.com', 'cnbctv18.com': 'network18',
   'pib.gov.in': 'govt-of-india', 'newsonair.gov.in': 'prasar-bharati', 'ddnews.gov.in': 'prasar-bharati',
 };
 const ID_PUBLISHER_OVERRIDES = { 'ndtv-feedburner': 'ndtv.com' };
@@ -84,6 +84,7 @@ export function validateCatalog(cat) {
     urls.add(f.url);
     if (f.language && !LANGS.includes(f.language)) fe.push(`${at}.language ${f.language} unsupported`);
     if (f.tier && !TIERS.includes(f.tier)) fe.push(`${at}.tier ${f.tier} unsupported`);
+    if (f.scope !== undefined && !['india', 'international'].includes(f.scope)) fe.push(`${at}.scope must be india or international`);
     let interval = f.poll_interval_minutes;
     if (Number.isInteger(interval) && interval < minPoll) {
       warnings.push(`${at}: poll interval ${interval}m raised to minimum ${minPoll}m`);
@@ -93,7 +94,7 @@ export function validateCatalog(cat) {
     if (f.is_fallback && f.enabled) warnings.push(`${at}: fallback feed is enabled; validate provenance and terms`);
     if (f.source_type === 'redistributed_rss') warnings.push(`${at}: third-party redistributed feed (${f.note || 'verify provenance'})`);
     if (fe.length) { errors.push(...fe); continue; }
-    feeds.push({ ...f, host, poll_interval_minutes: interval, publisher: publisherFor(f) });
+    feeds.push({ ...f, host, poll_interval_minutes: interval, publisher: publisherFor(f), scope: f.scope === 'international' ? 'international' : 'india' });
   }
   const candidates = feeds.filter((f) => f.verification_state === 'candidate_verify_on_deploy').length;
   if (candidates) warnings.push(`${candidates} feeds are unverified candidates; they are verified by their first successful poll in deployment`);
@@ -121,14 +122,14 @@ export function syncCatalog(db, feeds) {
       }
       if (ex) {
         db.run(`UPDATE feed_source SET name=?, url=?, host=?, publisher=?, language=?, beat=?, tier=?, source_type=?,
-          poll_interval_minutes=?, catalog_enabled=?, is_fallback=?, expect_domain=?, updated_at=? WHERE id=?`,
+          poll_interval_minutes=?, catalog_enabled=?, is_fallback=?, expect_domain=?, scope=?, updated_at=? WHERE id=?`,
         f.name, f.url, f.host, f.publisher, f.language, f.beat, f.tier, f.source_type, f.poll_interval_minutes,
-        f.enabled ? 1 : 0, f.is_fallback ? 1 : 0, f.expect_domain || null, now, f.id);
+        f.enabled ? 1 : 0, f.is_fallback ? 1 : 0, f.expect_domain || null, f.scope || 'india', now, f.id);
       } else {
         db.run(`INSERT INTO feed_source(id, name, url, host, publisher, language, beat, tier, source_type, poll_interval_minutes,
-          catalog_enabled, is_fallback, verification_state, next_poll_at, expect_domain, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+          catalog_enabled, is_fallback, verification_state, next_poll_at, expect_domain, scope, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
         f.id, f.name, f.url, f.host, f.publisher, f.language, f.beat, f.tier, f.source_type, f.poll_interval_minutes,
-        f.enabled ? 1 : 0, f.is_fallback ? 1 : 0, f.verification_state, now, f.expect_domain || null, now, now);
+        f.enabled ? 1 : 0, f.is_fallback ? 1 : 0, f.verification_state, now, f.expect_domain || null, f.scope || 'india', now, now);
       }
     }
   });

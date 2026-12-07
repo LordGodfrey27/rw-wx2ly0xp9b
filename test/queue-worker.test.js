@@ -119,7 +119,7 @@ test('maintenance raises a stale-ingest alert when feeds stop updating', () => {
 test('migrations: fresh database gets every model table; re-running is a no-op', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ipf-mig-'));
   const db = new Db(path.join(dir, 'm.sqlite'));
-  assert.deepEqual(migrate(db), ['001_init.sql', '002_sentiment.sql', '003_item_source.sql', '004_feed_options.sql', '005_sort_by_first_report.sql', '006_social.sql', '007_social_verified_authors.sql', '008_social_refresh_now.sql', '009_social_author.sql', '010_social_refresh_now.sql', '011_social_refresh_now.sql', '012_social_refresh_after_query_change.sql', '013_daily_briefing.sql', '014_alerts.sql']);
+  assert.deepEqual(migrate(db), ['001_init.sql', '002_sentiment.sql', '003_item_source.sql', '004_feed_options.sql', '005_sort_by_first_report.sql', '006_social.sql', '007_social_verified_authors.sql', '008_social_refresh_now.sql', '009_social_author.sql', '010_social_refresh_now.sql', '011_social_refresh_now.sql', '012_social_refresh_after_query_change.sql', '013_daily_briefing.sql', '014_alerts.sql', '015_scope.sql']);
   assert.deepEqual(migrate(db), []);
   assert.deepEqual(pendingMigrations(db), []);
   const tables = new Set(db.all("SELECT name FROM sqlite_master WHERE type='table'").map((r) => r.name));

@@ -14,7 +14,9 @@
     officially_confirmed: 'Officially confirmed — official record attached', disputed: 'Disputed — credible sources conflict',
   };
   const LANG_LABEL = { en: 'English', hi: 'Hindi', ta: 'Tamil', bn: 'Bengali', kn: 'Kannada', ml: 'Malayalam', gu: 'Gujarati', te: 'Telugu', mr: 'Marathi', or: 'Odia', pa: 'Punjabi', ur: 'Urdu', as: 'Assamese' };
-  const VIEWS = [['all', 'News'], ['social', 'Social'], ['briefing', 'Briefing'], ['trends', 'Analytics']];
+  const VIEWS = [['all', 'India News'], ['world', 'International News'], ['social', 'Social'], ['briefing', 'Briefing'], ['trends', 'Analytics']];
+  // India News and International News are the same list, split by where the outlet is based.
+  const isList = () => state.view === 'all' || state.view === 'world';
   const VIEW_LOADERS = {};
   const FILTER_KEYS = ['q', 'sentiment', 'from', 'to', 'watch', 'ministry', 'person', 'party', 'state'];
   // Explore: browse the news by ministry, person, party or state (one at a time). [filter key, tab label, tag label, facet]
@@ -156,7 +158,7 @@
     history.replaceState(null, '', `${location.pathname}${p.toString() ? `?${p}` : ''}`);
   }
   const queryString = (extra = {}) => {
-    const p = new URLSearchParams({ ...state.filters, ...extra });
+    const p = new URLSearchParams({ ...state.filters, scope: state.view === 'world' ? 'international' : 'india', ...extra });
     for (const [k, v] of [...p]) if (!v) p.delete(k);
     return p.toString();
   };
@@ -274,17 +276,17 @@
       h('div', { class: 'bar' },
         h('div', { class: 'barleft' },
           h('div', { class: 'seg views', role: 'group', 'aria-label': 'View' },
-            h('button', { type: 'button', 'aria-pressed': String(state.view === 'all'), onclick: () => { state.view = 'all'; render(); } }, 'News'),
-            ...VIEWS.filter(([v]) => v !== 'all').map(([v, label]) => h('button', { type: 'button', 'aria-pressed': String(state.view === v), onclick: () => { state.view = v; render(); } }, label))),
-          state.view !== 'all' ? null : exploreButton()),
-        state.view !== 'all' ? null : h('div', { class: 'sentiment' }, h('span', { class: 'lbl' }, 'Sentiment'),
+            h('button', { type: 'button', 'aria-pressed': String(state.view === 'all'), onclick: () => { state.view = 'all'; render(); } }, h('span', { class: 'lg' }, 'India News'), h('span', { class: 'sm' }, 'India')),
+            ...VIEWS.filter(([v]) => v !== 'all').map(([v, label]) => h('button', { type: 'button', 'aria-pressed': String(state.view === v), onclick: () => { state.view = v; render(); } }, v === 'world' ? [h('span', { class: 'lg' }, label), h('span', { class: 'sm' }, 'World')] : label))),
+          !isList() ? null : exploreButton()),
+        !isList() ? null : h('div', { class: 'sentiment' }, h('span', { class: 'lbl' }, 'Sentiment'),
           seg('sentiment', state.filters.sentiment, [['', 'All'], ['positive', 'Positive'], ['neutral', 'Neutral'], ['negative', 'Negative']]))),
-      state.view !== 'all' ? null : h('div', { class: 'searchline' },
+      !isList() ? null : h('div', { class: 'searchline' },
         h('input', { type: 'search', 'aria-label': 'Search', placeholder: 'Search political news', value: state.filters.q || '', maxlength: '100',
           oninput: (e) => { clearTimeout(t); t = setTimeout(() => setFilter('q', e.target.value.trim()), 350); } })),
-      state.view !== 'all' ? null : dateControls(),
-      state.view !== 'all' ? null : h('div', { class: 'bar bar2' }, selectsEl()),
-      state.view !== 'all' ? null : h('div', { id: 'explore', hidden: !state.explore.open }, state.explore.open ? explorePanel() : null),
+      !isList() ? null : dateControls(),
+      !isList() ? null : h('div', { class: 'bar bar2' }, selectsEl()),
+      !isList() ? null : h('div', { id: 'explore', hidden: !state.explore.open }, state.explore.open ? explorePanel() : null),
     );
   }
 
@@ -307,7 +309,7 @@
     if (value && !state.filters.from && !state.filters.to) state.filters.from = exploreFrom();
     if (!value && state.filters.from === exploreFrom() && !state.filters.to) delete state.filters.from;
     state.explore.open = false; state.explore.find = '';
-    if (state.view !== 'all') { state.view = 'all'; render(); return; }
+    if (!isList()) { state.view = 'all'; render(); return; }
     const box = document.getElementById('explore'); if (box) { box.hidden = true; box.replaceChildren(); }
     const b = document.getElementById('explore-btn'); if (b) b.replaceWith(exploreButton());
     writeUrl(); load(true);
@@ -319,14 +321,16 @@
   async function loadExploreFacets() {
     const ex = state.explore;
     if (state.filters.from || state.filters.to) return;
-    if (ex.facets && Date.now() - ex.facetsAt < 300_000) return;
-    try { ex.facets = await api(`/api/facets?${new URLSearchParams({ from: exploreFrom() })}`); ex.facetsAt = Date.now(); } catch { ex.facets = null; }
+    const scope = state.view === 'world' ? 'international' : 'india';
+    if (ex.facets && ex.facetsScope === scope && Date.now() - ex.facetsAt < 300_000) return;
+    if (ex.facetsScope !== scope) ex.facets = null;
+    try { ex.facets = await api(`/api/facets?${new URLSearchParams({ from: exploreFrom(), scope })}`); ex.facetsAt = Date.now(); ex.facetsScope = scope; } catch { ex.facets = null; }
     if (ex.open) toggleExplore(true);
   }
   function explorePanel() {
     const ex = state.explore;
     const useWeek = !state.filters.from && !state.filters.to;
-    if (useWeek && !ex.facets) loadExploreFacets();
+    if (useWeek && (!ex.facets || ex.facetsScope !== (state.view === 'world' ? 'international' : 'india'))) { ex.facets = null; loadExploreFacets(); }
     const [key, , tag, facet] = EXPLORE.find(([k]) => k === ex.tab) || EXPLORE[0];
     // Counts come from the facets call; if that failed, count the stories already on the page.
     let counts = useWeek && ex.facets ? ex.facets[facet] : state.facets?.[facet];
@@ -441,7 +445,7 @@
     const list = document.getElementById('list');
     if (!list) return;
     if (!state.flashes.length) {
-      list.replaceChildren(...[focusLine(), h('p', { class: 'empty' }, Object.keys(state.filters).length ? 'Nothing matches.' : 'No flashes yet.')].filter(Boolean));
+      list.replaceChildren(...[focusLine(), h('p', { class: 'empty' }, Object.keys(state.filters).length ? 'Nothing matches.' : state.view === 'world' ? 'No foreign-media reports on India yet. They appear here as international outlets publish them.' : 'No flashes yet.')].filter(Boolean));
     } else {
       const out = [focusLine()].filter(Boolean);
       let lastDay = null;
@@ -515,12 +519,12 @@
       h('main', {},
         controls(),
         h('button', { class: 'pill', id: 'pill', hidden: true, onclick: () => { window.scrollTo({ top: 0 }); load(true); } }),
-        state.view === 'social' ? h('div', { id: 'social', 'aria-live': 'polite' }) : state.view === 'all' ? h('div', { id: 'list', 'aria-live': 'polite' }) : h('div', { id: 'view', 'aria-live': 'polite' }),
+        state.view === 'social' ? h('div', { id: 'social', 'aria-live': 'polite' }) : isList() ? [state.view === 'world' ? h('p', { class: 'meta world-note' }, 'How foreign media are reporting India: stories from international outlets only. Indian outlets are under India News.') : null, h('div', { id: 'list', 'aria-live': 'polite' })] : h('div', { id: 'view', 'aria-live': 'polite' }),
         h('button', { class: 'text more', id: 'more', hidden: true, onclick: () => load(false) }, 'Older flashes')),
       footer()));
     if (state.status) applyStatus(state.status); else renderStatus();
     renderBasketBar();
-    if (state.view === 'social') loadSocial(); else if (state.view === 'all') load(true); else VIEW_LOADERS[state.view]?.();
+    if (state.view === 'social') loadSocial(); else if (isList()) load(true); else VIEW_LOADERS[state.view]?.();
   }
 
   // ── Briefing basket: stories ticked while reading, downloadable as one Word brief (kept in this browser only) ──

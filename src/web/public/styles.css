@@ -352,3 +352,8 @@ table.rank td.go { color: var(--navy); font-size: 13px; text-align: right; white
   .controls > .searchline { margin-top: 12px; }
 }
 .brief .inprogress { max-width: none; }
+.world-note { margin: 18px 0 0; color: var(--muted); }
+
+.seg.views button { white-space: nowrap; }
+.seg.views .sm { display: none; }
+@media (max-width: 600px) { .seg.views .lg { display: none; } .seg.views .sm { display: inline; } .seg.views button { padding-left: 8px; padding-right: 8px; } }

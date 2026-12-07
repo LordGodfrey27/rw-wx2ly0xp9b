@@ -37,7 +37,7 @@ test('display formatting is in IST', () => {
 test('attached catalog validates with no errors', () => {
   const r = loadCatalog(getConfig().catalogPath);
   assert.deepEqual(r.errors, []);
-  assert.equal(r.feeds.filter((f) => f.enabled && !f.is_fallback).length, 84);
+  assert.equal(r.feeds.filter((f) => f.enabled && !f.is_fallback).length, 106);
   assert.ok(r.feeds.find((f) => f.id === 'ndtv-feedburner').is_fallback);
 });
 

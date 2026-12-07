@@ -138,6 +138,8 @@ const local = `
       if (skip !== 'f' && p.get('stance') && f.govt_stance !== p.get('stance')) return false;
       if (skip !== 'f' && p.get('ministry') && !(f.ministries || []).includes(p.get('ministry'))) return false;
       if (p.get('watch') && !watchMatch(f)) return false;
+      if (p.get('scope') === 'international' && f.scope !== 'international') return false;
+      if (p.get('scope') === 'india' && f.scope === 'international') return false;
       const kws = (p.get('keywords') || '').split(',').map((k) => k.trim().toLowerCase()).filter(Boolean);
       if (kws.length) {
         const text = [f.headline_en, f.summary_en, f.original_headline, f.source.name, ...f.states, ...Object.values(f.entities).flat()].join(' ').toLowerCase();

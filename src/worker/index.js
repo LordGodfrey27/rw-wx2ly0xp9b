@@ -122,8 +122,9 @@ export function createWorker({ db, cfg = config, catalog, llm, fetchImpl, lookup
   return {
     id,
     scheduleDuePolls, runJob, maintenance, heartbeat, pump,
-    async drain() { // test helper: run until no runnable jobs remain
+    async drain(deadline = Infinity) { // run until no runnable jobs remain, or until the deadline (ms epoch); the rest stay queued
       for (let i = 0; i < 500; i++) {
+        if (Date.now() >= deadline) { if (active.size) await Promise.all(active); return; }
         const job = claimJob(db, id);
         if (!job) { if (!active.size) return; await Promise.all(active); continue; }
         await runJob(job);

@@ -63,7 +63,7 @@ jobs:
           STALE_AFTER_MINUTES: "30"
           MELTWATER_API_KEY: ${{ secrets.MELTWATER_API_KEY }}
           MELTWATER_SEARCH_ID: ${{ vars.MELTWATER_SEARCH_ID }}
-          SOCIAL_REFRESH_MINUTES: "5"
+          SOCIAL_REFRESH_MINUTES: "15"
           SENSITIVE_REVIEW_MODE: flag
           FEED_USER_AGENT: IndiaPoliticsFlashBot/1.0 (+https://github.com/${{ github.repository }})
         run: |

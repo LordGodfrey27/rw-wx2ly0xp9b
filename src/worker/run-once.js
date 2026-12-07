@@ -79,7 +79,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   worker.heartbeat();
   // Look ahead 3 min so feeds due just after this pass are not skipped until the next scheduled run (~10 min).
   const queued = worker.scheduleDuePolls(new Date(Date.now() + 3 * 60_000));
-  await worker.drain();
+  // Time budget: the job has 20 minutes; work left over (e.g. a backlog after the quota resets) stays queued for the next run.
+  const budgetMs = Number(process.env.RUN_BUDGET_MINUTES || 11) * 60_000;
+  await worker.drain(started + budgetMs);
   // One-off (7 Dec): regional-language stories dropped before 'deferred' existed get a second look once the model is back.
   if (!db.get("SELECT 1 FROM meta WHERE k = 'requeue_regional_v1'")) {
     db.run(`UPDATE raw_article SET enrich_status = 'deferred' WHERE enrich_status = 'irrelevant' AND event_id IS NULL
@@ -92,7 +94,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     db.run("INSERT INTO meta(k, v) VALUES ('requeue_regional_v1', ?)", new Date().toISOString());
   }
   worker.maintenance();
-  await worker.drain(); // any re-enrichment queued by maintenance
+  await worker.drain(started + budgetMs + 60_000); // any re-enrichment queued by maintenance
   const outOfScope = sweepOutOfScope(db);
   const lateMerged = await mergeLateDuplicates(db, llm);
   // Backfill: give a few recent headline-only stories an AI summary each pass (keeps within free-tier quotas).

@@ -304,6 +304,8 @@
   function setExplore(key, value) {
     for (const [k] of EXPLORE) delete state.filters[k];
     if (value) state.filters[key] = value;
+    if (value && !state.filters.from && !state.filters.to) state.filters.from = exploreFrom();
+    if (!value && state.filters.from === exploreFrom() && !state.filters.to) delete state.filters.from;
     state.explore.open = false; state.explore.find = '';
     if (state.view !== 'all') { state.view = 'all'; render(); return; }
     const box = document.getElementById('explore'); if (box) { box.hidden = true; box.replaceChildren(); }
@@ -311,11 +313,23 @@
     writeUrl(); load(true);
     window.scrollTo({ top: 0 });
   }
+  // With no dates chosen, Explore covers the last 7 days (today alone may not be tagged yet).
+  const EXPLORE_DAYS = 7;
+  const exploreFrom = () => istDate(new Date(Date.now() - (EXPLORE_DAYS - 1) * 86400_000));
+  async function loadExploreFacets() {
+    const ex = state.explore;
+    if (state.filters.from || state.filters.to) return;
+    if (ex.facets && Date.now() - ex.facetsAt < 300_000) return;
+    try { ex.facets = await api(`/api/facets?${new URLSearchParams({ from: exploreFrom() })}`); ex.facetsAt = Date.now(); } catch { ex.facets = null; }
+    if (ex.open) toggleExplore(true);
+  }
   function explorePanel() {
     const ex = state.explore;
+    const useWeek = !state.filters.from && !state.filters.to;
+    if (useWeek && !ex.facets) loadExploreFacets();
     const [key, , tag, facet] = EXPLORE.find(([k]) => k === ex.tab) || EXPLORE[0];
     // Counts come from the facets call; if that failed, count the stories already on the page.
-    let counts = state.facets?.[facet];
+    let counts = useWeek && ex.facets ? ex.facets[facet] : state.facets?.[facet];
     if (!counts || !Object.keys(counts).length) {
       counts = {};
       const add = (k) => { if (k) counts[k] = (counts[k] || 0) + 1; };
@@ -335,10 +349,10 @@
     const more = !q && shown.length > limit && !ex.all;
     if (more) shown = shown.slice(0, limit);
     const f = state.filters;
-    const range = f.from || f.to ? `${f.from ? shortDate(f.from) : 'start'} – ${f.to ? shortDate(f.to) : 'today'}` : 'the latest updates';
+    const range = f.from || f.to ? `${f.from ? shortDate(f.from) : 'start'} – ${f.to ? shortDate(f.to) : 'today'}` : `the last ${EXPLORE_DAYS} days`;
     const chips = h('div', { class: 'chips' }, ...(shown.length ? shown.map(([n, c]) =>
       h('button', { type: 'button', class: `chip${c ? '' : ' zero'}${state.filters[key] === n ? ' sel' : ''}`, onclick: () => setExplore(key, n) }, n, h('i', {}, String(c))))
-      : [h('p', { class: 'meta' }, q ? 'No match.' : 'Nothing tagged in these stories yet.')]));
+      : [h('p', { class: 'meta' }, q ? 'No match.' : useWeek && !ex.facets ? 'Counting…' : 'Nothing tagged in these stories yet.')]));
     const tabs = h('div', { class: 'xtabs', role: 'tablist' }, ...EXPLORE.map(([k, label]) =>
       h('button', { type: 'button', role: 'tab', class: k === ex.tab ? 'on' : '', 'aria-selected': String(k === ex.tab),
         onclick: () => { ex.tab = k; ex.find = ''; ex.all = false; toggleExplore(true); } }, label)));

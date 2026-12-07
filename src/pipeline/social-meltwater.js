@@ -72,7 +72,16 @@ export async function pollMeltwaterSocial(db, { apiKey, searchId, accounts, fetc
       body: JSON.stringify(body), signal: AbortSignal.timeout(20_000),
     });
   } catch (e) { return { status: 'error', error: `network: ${e.name}` }; }
-  if (!res.ok) return { status: 'error', error: `Meltwater HTTP ${res.status}` };
+  const hdr = (n) => (res.headers && typeof res.headers.get === 'function' ? res.headers.get(n) : null);
+  const quota = { day_limit: hdr('ratelimit-day-limit'), day_remaining: hdr('ratelimit-day-remaining') };
+  if (!res.ok) {
+    const reset = Number(hdr('ratelimit-day-reset'));
+    const retryAfter = Number(hdr('retry-after'));
+    const retryAt = res.status === 429 || res.status === 403
+      ? (reset > 1e9 ? new Date(reset * 1000) : retryAfter > 0 ? new Date(now.getTime() + retryAfter * 1000) : new Date(now.getTime() + 60 * 60_000)).toISOString()
+      : null;
+    return { status: 'error', error: `Meltwater HTTP ${res.status}`, retry_at: retryAt, ...quota };
+  }
   let json;
   try { json = await res.json(); } catch { return { status: 'error', error: 'invalid JSON from Meltwater' }; }
   const docs = findDocuments(json);
@@ -138,7 +147,7 @@ export async function pollMeltwaterSocial(db, { apiKey, searchId, accounts, fetc
     const d = docs.find((x) => String(x.author?.external_id) === id);
     return `${id}${authorHandles[id] ? `=@${authorHandles[id]}` : ''}:${docs.filter((x) => String(x.author?.external_id) === id).length} posts e.g. https://x.com/i/status/${pick(d, ['document_external_id', 'external_id'])}`;
   });
-  return { status: 'ok', found: docs.length, stored, otherAuthors, unknownAuthor, distinctAuthors, resolvedNow, oembedDiag, trustScope, authorSamples, keys };
+  return { status: 'ok', ...quota, found: docs.length, stored, otherAuthors, unknownAuthor, distinctAuthors, resolvedNow, oembedDiag, trustScope, authorSamples, keys };
 }
 
 /** Label stored posts with their account using configured numeric X ids (fixes posts stored before mapping). */

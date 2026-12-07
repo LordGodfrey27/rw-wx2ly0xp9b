@@ -99,12 +99,19 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const summarised = await backfillSummaries(db, llm, config, Number(process.env.SUMMARY_BACKFILL_PER_RUN || 4));
   // Social media refreshes every SOCIAL_REFRESH_MINUTES (default 15), independent of the 5-minute news cycle.
   const lastSocial = db.get("SELECT v FROM meta WHERE k = 'social_last_poll'")?.v;
-  const socialDue = !lastSocial || Date.now() - Date.parse(lastSocial) >= (config.socialRefreshMinutes - 1) * 60_000;
+  // After a rate-limit (429) Meltwater is left alone until its quota resets, so retries don't burn the next day's allowance.
+  const socialRetryAt = db.get("SELECT v FROM meta WHERE k = 'social_retry_at'")?.v;
+  const socialBackoff = socialRetryAt && Date.now() < Date.parse(socialRetryAt);
+  const socialDue = !socialBackoff && (!lastSocial || Date.now() - Date.parse(lastSocial) >= (config.socialRefreshMinutes - 1) * 60_000);
   const social = socialDue
     ? await pollMeltwaterSocial(db, { apiKey: config.meltwaterApiKey, searchId: config.meltwaterSearchId, accounts: loadSocialAccounts(config.root) })
-    : { status: 'skipped', error: `next refresh after ${new Date(Date.parse(lastSocial) + config.socialRefreshMinutes * 60_000).toISOString()}` };
+    : { status: 'skipped', error: socialBackoff ? `rate-limited; next try after ${socialRetryAt}` : `next refresh after ${new Date(Date.parse(lastSocial) + config.socialRefreshMinutes * 60_000).toISOString()}` };
   social.relabelled = backfillHandles(db, loadSocialAccounts(config.root));
-  if (social.status === 'ok') db.run("INSERT INTO meta(k, v) VALUES ('social_last_poll', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", new Date().toISOString());
+  const setMeta = (k, v) => db.run('INSERT INTO meta(k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, v);
+  // Any real attempt counts towards the refresh interval, so errors are retried every SOCIAL_REFRESH_MINUTES, not every run.
+  if (socialDue && social.status !== 'not_configured') setMeta('social_last_poll', new Date().toISOString());
+  if (social.retry_at) setMeta('social_retry_at', social.retry_at);
+  else if (social.status === 'ok') db.run("DELETE FROM meta WHERE k = 'social_retry_at'");
   db.run('DELETE FROM worker_heartbeat');
   // Non-sensitive diagnostics as GitHub annotations (never prints secrets or article text).
   if (process.env.GITHUB_ACTIONS) {
@@ -115,7 +122,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const arts = Object.fromEntries(db.all('SELECT enrich_status s, COUNT(*) c FROM raw_article WHERE fetched_at >= ? GROUP BY s', since).map((r) => [r.s, r.c]));
     const clean = (x) => String(x || '').replace(/[\r\n%]/g, ' ').slice(0, 300);
     const sc = (x) => String(x || '').replace(/[\r\n%]/g, ' ').slice(0, 400);
-    console.log(`::notice title=Social (Meltwater)::status=${social.status}${social.error ? ` error=${sc(social.error)}` : ''}${social.found !== undefined ? ` found=${social.found} stored=${social.stored} other_authors=${social.otherAuthors} unknown_author=${social.unknownAuthor} distinct_authors=${social.distinctAuthors} trusted_scope=${social.trustScope} relabelled=${social.relabelled} authors=[${sc((social.authorSamples || []).join(' | '))}]` : ''}`);
+    console.log(`::notice title=Social (Meltwater)::status=${social.status}${social.error ? ` error=${sc(social.error)}` : ''}${social.day_limit ? ` day_quota=${sc(social.day_remaining)}/${sc(social.day_limit)}` : ''}${social.retry_at ? ` retry_at=${social.retry_at}` : ''}${social.found !== undefined ? ` found=${social.found} stored=${social.stored} other_authors=${social.otherAuthors} unknown_author=${social.unknownAuthor} distinct_authors=${social.distinctAuthors} trusted_scope=${social.trustScope} relabelled=${social.relabelled} authors=[${sc((social.authorSamples || []).join(' | '))}]` : ''}`);
     {
       // Quality sample: the newest story summarised from its article text (for operators; public data only).
       const ex = db.get(`SELECT a.author, a.enrichment_json, f.payload_json FROM raw_article a JOIN flash f ON f.event_id = a.event_id

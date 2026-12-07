@@ -1,0 +1,602 @@
+[
+ {
+  "id": "d9",
+  "name": "The Telegraph India",
+  "url": "https://www.telegraphindia.com/feeds/rss.jsp?id=1",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d10",
+  "name": "The Tribune",
+  "url": "https://www.tribuneindia.com/rss/feed?catId=1",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d11",
+  "name": "Deccan Chronicle",
+  "url": "https://www.deccanchronicle.com/rss_feed/",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d12",
+  "name": "The New Indian Express",
+  "url": "https://www.newindianexpress.com/nation/rssfeed/?id=170&getXmlFeed=true",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d13",
+  "name": "DNA India",
+  "url": "https://www.dnaindia.com/feeds/india.xml",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d14",
+  "name": "Firstpost",
+  "url": "https://www.firstpost.com/commonfeeds/v1/mfp/rss/india.xml",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d16",
+  "name": "Republic World",
+  "url": "https://www.republicworld.com/rss/india-news.xml",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d18",
+  "name": "WION",
+  "url": "https://www.wionews.com/feeds/india/rss.xml",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d21",
+  "name": "Business Standard",
+  "url": "https://www.business-standard.com/rss/home_page_top_stories.rss",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d22",
+  "name": "Moneycontrol",
+  "url": "https://www.moneycontrol.com/rss/latestnews.xml",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d23",
+  "name": "The Hindu BusinessLine",
+  "url": "https://www.thehindubusinessline.com/feeder/default.rss",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d24",
+  "name": "Financial Express",
+  "url": "https://www.financialexpress.com/feed/",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d25",
+  "name": "CNBC-TV18",
+  "url": "https://www.cnbctv18.com/commonfeeds/v1/cne/rss/latest.xml",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d26",
+  "name": "BQ Prime (NDTV Profit)",
+  "url": "https://www.ndtvprofit.com/stories.rss",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d27",
+  "name": "Inc42",
+  "url": "https://inc42.com/feed/",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d28",
+  "name": "YourStory",
+  "url": "https://yourstory.com/feed",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d29",
+  "name": "Entrackr",
+  "url": "https://entrackr.com/feed/",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d37",
+  "name": "Jansatta",
+  "url": "https://www.jansatta.com/feed/",
+  "language": "hi",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d38",
+  "name": "Patrika (Rajasthan Patrika)",
+  "url": "https://www.patrika.com/rss/india-news",
+  "language": "hi",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d42",
+  "name": "Asianet News",
+  "url": "https://www.asianetnews.com/rss",
+  "language": "ml",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d43",
+  "name": "Anandabazar Patrika",
+  "url": "https://www.anandabazar.com/rss/national",
+  "language": "bn",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d45",
+  "name": "Ei Samay",
+  "url": "https://eisamay.com/rssfeedstopstories.cms",
+  "language": "bn",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d46",
+  "name": "Lokmat",
+  "url": "https://www.lokmat.com/rss/national.xml",
+  "language": "mr",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d47",
+  "name": "Maharashtra Times",
+  "url": "https://maharashtratimes.com/rssfeedstopstories.cms",
+  "language": "mr",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d48",
+  "name": "Sakal",
+  "url": "https://www.esakal.com/feed",
+  "language": "mr",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d49",
+  "name": "Loksatta",
+  "url": "https://www.loksatta.com/feed/",
+  "language": "mr",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d50",
+  "name": "Eenadu",
+  "url": "https://www.eenadu.net/rss/top-news.xml",
+  "language": "te",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d51",
+  "name": "Sakshi",
+  "url": "https://www.sakshi.com/rss.xml",
+  "language": "te",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d52",
+  "name": "Andhra Jyothy",
+  "url": "https://www.andhrajyothy.com/rss/national.xml",
+  "language": "te",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d53",
+  "name": "Dinamalar",
+  "url": "https://www.dinamalar.com/rss_feed.asp",
+  "language": "ta",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d55",
+  "name": "Daily Thanthi",
+  "url": "https://www.dailythanthi.com/rss/latest-news",
+  "language": "ta",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d56",
+  "name": "Vikatan",
+  "url": "https://www.vikatan.com/rss",
+  "language": "ta",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d57",
+  "name": "Vijay Karnataka",
+  "url": "https://vijaykarnataka.com/rssfeedstopstories.cms",
+  "language": "kn",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d59",
+  "name": "Udayavani",
+  "url": "https://www.udayavani.com/feed",
+  "language": "kn",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d60",
+  "name": "Gujarat Samachar",
+  "url": "https://www.gujaratsamachar.com/rss/top-stories",
+  "language": "gu",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d62",
+  "name": "Sandesh",
+  "url": "https://sandesh.com/rss/india.xml",
+  "language": "gu",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d63",
+  "name": "Ajit (Daily Ajit)",
+  "url": "https://www.ajitjalandhar.com/rss.xml",
+  "language": "pa",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d64",
+  "name": "Jagbani",
+  "url": "https://jagbani.punjabkesari.in/rss/national.xml",
+  "language": "pa",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d65",
+  "name": "Sambad",
+  "url": "https://sambad.in/feed/",
+  "language": "or",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d67",
+  "name": "Assam Tribune",
+  "url": "https://assamtribune.com/feed",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d72",
+  "name": "The News Minute",
+  "url": "https://www.thenewsminute.com/feed",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d73",
+  "name": "Outlook India",
+  "url": "https://www.outlookindia.com/rss/main",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d75",
+  "name": "The Caravan",
+  "url": "https://caravanmagazine.in/feed",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d76",
+  "name": "Swarajya",
+  "url": "https://swarajyamag.com/feed",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d78",
+  "name": "Alt News",
+  "url": "https://www.altnews.in/feed/",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d79",
+  "name": "Boom Live",
+  "url": "https://www.boomlive.in/feed",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d80",
+  "name": "LiveLaw",
+  "url": "https://www.livelaw.in/rss-feed",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d82",
+  "name": "Press Trust of India (PTI)",
+  "url": "https://www.ptinews.com/rss/national.xml",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d83",
+  "name": "ANI (Asian News International)",
+  "url": "https://www.aninews.in/rss/feed/category/national.xml",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d84",
+  "name": "IANS (Indo-Asian News Service)",
+  "url": "https://ianslive.in/rss/national.xml",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d85",
+  "name": "PIB (Press Information Bureau)",
+  "url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d86",
+  "name": "DD News (Doordarshan)",
+  "url": "https://ddnews.gov.in/en/feed/",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d89",
+  "name": "Reuters (India)",
+  "url": "https://www.reutersagency.com/feed/?best-regions=india&post_type=best",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d90",
+  "name": "Associated Press (AP - India)",
+  "url": "https://apnews.com/hub/india.rss",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d91",
+  "name": "The New York Times (India)",
+  "url": "https://rss.nytimes.com/services/xml/rss/nyt/AsiaPacific.xml",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d93",
+  "name": "Al Jazeera (India)",
+  "url": "https://www.aljazeera.com/xml/rss/all.xml",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d94",
+  "name": "Financial Times (India)",
+  "url": "https://www.ft.com/india?format=rss",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d95",
+  "name": "Bloomberg (Asia / India)",
+  "url": "https://feeds.bloomberg.com/markets/news.rss",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d96",
+  "name": "The Washington Post (Asia/India)",
+  "url": "https://feeds.washingtonpost.com/rss/world",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d97",
+  "name": "CNN (India)",
+  "url": "http://rss.cnn.com/rss/edition_asia.rss",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d98",
+  "name": "CNBC (Asia / India)",
+  "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=19832390",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d99",
+  "name": "Nikkei Asia (India)",
+  "url": "https://asia.nikkei.com/rss/feed/nar",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d100",
+  "name": "South China Morning Post (India)",
+  "url": "https://www.scmp.com/rss/3/feed",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d101",
+  "name": "Deutsche Welle (DW - India)",
+  "url": "https://rss.dw.com/xml/rss-en-asia",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d102",
+  "name": "France 24 (Asia-Pacific / India)",
+  "url": "https://www.france24.com/en/asia-pacific/rss",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d103",
+  "name": "The Economist (Asia / India)",
+  "url": "https://www.economist.com/asia/rss.xml",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d104",
+  "name": "TIME (India)",
+  "url": "https://time.com/feed/",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d105",
+  "name": "The Wall Street Journal (India)",
+  "url": "https://feeds.a.dj.com/rss/RSSWorldNews.xml",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d106",
+  "name": "Channel NewsAsia (CNA - India)",
+  "url": "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=6511",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d107",
+  "name": "The Straits Times (South Asia/India)",
+  "url": "https://www.straitstimes.com/news/asia/rss.xml",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d108",
+  "name": "Gulf News (India)",
+  "url": "https://gulfnews.com/rss?section=world/asia/india",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d109",
+  "name": "Khaleej Times (India)",
+  "url": "https://www.khaleejtimes.com/rss",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d110",
+  "name": "ABC News Australia (India)",
+  "url": "https://www.abc.net.au/news/feed/51120/rss.xml",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d33",
+  "name": "Navbharat Times",
+  "url": "https://navbharattimes.indiatimes.com/rssfeedstopstories.cms",
+  "language": "hi",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ },
+ {
+  "id": "d15",
+  "name": "Zee News",
+  "url": "https://zeenews.india.com/rss/india-national-news.xml",
+  "language": "en",
+  "beat": "national_politics",
+  "source_type": "publisher_rss"
+ }
+]

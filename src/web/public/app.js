@@ -14,7 +14,7 @@
     officially_confirmed: 'Officially confirmed — official record attached', disputed: 'Disputed — credible sources conflict',
   };
   const LANG_LABEL = { en: 'English', hi: 'Hindi', ta: 'Tamil', bn: 'Bengali', kn: 'Kannada', ml: 'Malayalam', gu: 'Gujarati', te: 'Telugu', mr: 'Marathi', or: 'Odia', pa: 'Punjabi', ur: 'Urdu', as: 'Assamese' };
-  const VIEWS = [['all', 'News'], ['social', 'Social'], ['briefing', 'Briefing'], ['trends', 'Trends']];
+  const VIEWS = [['all', 'News'], ['social', 'Social'], ['briefing', 'Briefing'], ['trends', 'Analytics']];
   const VIEW_LOADERS = {};
   const FILTER_KEYS = ['q', 'sentiment', 'from', 'to', 'watch'];
   const STANCE_LABEL = { favourable: 'Favourable to Govt', unfavourable: 'Unfavourable to Govt', neutral: 'Neutral on Govt', not_applicable: 'Govt not involved' };
@@ -600,7 +600,7 @@
     box.replaceChildren(h('p', { class: 'empty' }, 'Loading…'));
     let all;
     try { const r = await fetch(`trends.json?t=${Date.now()}`, { cache: 'no-store' }); if (!r.ok) throw new Error(); all = (await r.json()).days || []; }
-    catch { box.replaceChildren(h('p', { class: 'empty' }, 'Trends are published on the live site.')); return; }
+    catch { box.replaceChildren(h('p', { class: 'empty' }, 'Analytics are published on the live site.')); return; }
     const range = state.trendRange || 30;
     const cut = istDate(new Date(Date.now() - (range - 1) * 86400_000)), prevCut = istDate(new Date(Date.now() - (2 * range - 1) * 86400_000));
     const days = all.filter((d) => d.date >= cut), prev = all.filter((d) => d.date >= prevCut && d.date < cut);

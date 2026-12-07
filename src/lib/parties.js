@@ -1,5 +1,5 @@
 // Canonical short names for Indian parties/alliances, so filters and trends don't split one party across spellings.
-const PARTY_ALIASES = {
+export const PARTY_ALIASES = {
   BJP: ['bjp', 'bharatiya janata party', 'भाजपा', 'बीजेपी'], INC: ['inc', 'congress', 'indian national congress', 'कांग्रेस'], AAP: ['aap', 'aam aadmi party'],
   TMC: ['tmc', 'aitc', 'trinamool congress', 'all india trinamool congress', 'trinamool'], SP: ['sp', 'samajwadi party'], BSP: ['bsp', 'bahujan samaj party'],
   DMK: ['dmk', 'dravida munnetra kazhagam'], AIADMK: ['aiadmk', 'all india anna dravida munnetra kazhagam'], 'CPI(M)': ['cpi(m)', 'cpm', 'cpi-m', 'communist party of india (marxist)'],

@@ -16,7 +16,12 @@
   const LANG_LABEL = { en: 'English', hi: 'Hindi', ta: 'Tamil', bn: 'Bengali', kn: 'Kannada', ml: 'Malayalam', gu: 'Gujarati', te: 'Telugu', mr: 'Marathi', or: 'Odia', pa: 'Punjabi', ur: 'Urdu', as: 'Assamese' };
   const VIEWS = [['all', 'News'], ['social', 'Social'], ['briefing', 'Briefing'], ['trends', 'Analytics']];
   const VIEW_LOADERS = {};
-  const FILTER_KEYS = ['q', 'sentiment', 'from', 'to', 'watch'];
+  const FILTER_KEYS = ['q', 'sentiment', 'from', 'to', 'watch', 'ministry', 'person', 'party', 'state'];
+  // Explore: browse the news by ministry, person, party or state (one at a time). [filter key, tab label, tag label, facet]
+  const EXPLORE = [['ministry', 'Ministries', 'Ministry', 'ministries'], ['person', 'People', 'Person', 'people'], ['party', 'Parties', 'Party', 'parties'], ['state', 'States', 'State', 'states']];
+  const exploreActive = () => EXPLORE.find(([k]) => state.filters[k]);
+  // Party spellings fold to one name (the static build provides the alias table).
+  const normPartyUI = (x) => (typeof normPartyLocal === 'function' ? normPartyLocal(x) : String(x).trim());
   const STANCE_LABEL = { favourable: 'Favourable to Govt', unfavourable: 'Unfavourable to Govt', neutral: 'Neutral on Govt', not_applicable: 'Govt not involved' };
   const KEEP_DAYS = 90;
   const istDate = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(d);
@@ -132,7 +137,8 @@
     return r.json();
   }
 
-  const state = { view: 'all', filters: {}, cursor: null, flashes: [], keys: new Set(), status: null, mode: 'connecting', facets: null, pendingNew: 0 };
+  const state = { view: 'all', filters: {}, cursor: null, flashes: [], keys: new Set(), status: null, mode: 'connecting', facets: null, pendingNew: 0,
+    explore: { open: false, tab: 'ministry', find: '', all: false } };
   const app = document.getElementById('app');
 
   function readUrl() {
@@ -205,7 +211,9 @@
   function flashItem(f, { detail = false } = {}) {
     const strong = f.verification_status === 'disputed';
     const loc = [...f.states, ...f.entities.locations.filter((l) => !f.states.includes(l))].slice(0, 4);
-    const ents = [...f.entities.people, ...f.entities.parties, ...f.entities.organizations].slice(0, 8);
+    const orgs = f.entities.organizations.slice(0, 6);
+    const pick = (key, names) => names.map((n, i) => [i ? ', ' : '', h('button', { type: 'button', class: 'xl', title: 'See all news on this', onclick: () => setExplore(key, n) }, n)]);
+    const partiesN = [...new Set(f.entities.parties.map(normPartyUI))];
     const showOrig = f.original_language !== 'en' || f.original_headline !== f.headline_en;
     const sources = [f.source, ...f.related_sources];
     const row = (k, ...v) => h('div', { class: 'row' }, h('dt', {}, k), h('dd', {}, ...v));
@@ -218,13 +226,16 @@
       f.published_at ? row('Published', fmt(f.published_at)) : null,
       f.event_at ? row('Event time', fmt(f.event_at)) : null,
       f.revision > 1 ? row('Updated', `${fmt(f.updated_at)} · revision ${f.revision}`) : null,
-      loc.length ? row('Location', loc.join(', ')) : null,
-      ents.length ? row('Entities', ents.join(', ')) : null,
+      f.states.length ? row('State', ...pick('state', f.states.slice(0, 4))) : null,
+      loc.filter((l) => !f.states.includes(l)).length ? row('Location', loc.filter((l) => !f.states.includes(l)).join(', ')) : null,
+      f.entities.people.length ? row('People', ...pick('person', f.entities.people.slice(0, 8))) : null,
+      partiesN.length ? row('Parties', ...pick('party', partiesN.slice(0, 6))) : null,
+      orgs.length ? row('Organisations', orgs.join(', ')) : null,
       f.topics.some((t) => t !== 'other_politics') ? row('Topic', f.topics.filter((t) => t !== 'other_politics').map((t) => TOPIC_LABEL[t] || t).join(', ')) : null,
       f.verification_status !== 'unverified_single_source' ? row('Verification', VER_LONG[f.verification_status]) : null,
       f.sentiment && f.sentiment !== 'neutral' ? row('Sentiment', `${SENT_LABEL[f.sentiment]} (tone of the reported event)`) : null,
       f.govt_stance && f.govt_stance !== 'not_applicable' ? row('Coverage of Govt', STANCE_LABEL[f.govt_stance]) : null,
-      f.ministries?.length ? row('Ministry', f.ministries.join(', ')) : null,
+      f.ministries?.length ? row('Ministry', ...pick('ministry', f.ministries)) : null,
       sources.length > 1 ? row('Timeline', h('ol', { class: 'timeline' }, ...sources
         .map((s, i) => ({ s, t: i === 0 ? f.published_at : s.published_at }))
         .sort((a, b) => (Date.parse(a.t) || Infinity) - (Date.parse(b.t) || Infinity))
@@ -265,13 +276,94 @@
           oninput: (e) => { clearTimeout(t); t = setTimeout(() => setFilter('q', e.target.value.trim()), 350); } })),
       state.view !== 'all' ? null : dateControls(),
       h('div', { class: 'bar' },
-        h('div', { class: 'seg views', role: 'group', 'aria-label': 'View' },
-          h('button', { type: 'button', 'aria-pressed': String(state.view === 'all'), onclick: () => { state.view = 'all'; render(); } }, 'News'),
-          ...VIEWS.filter(([v]) => v !== 'all').map(([v, label]) => h('button', { type: 'button', 'aria-pressed': String(state.view === v), onclick: () => { state.view = v; render(); } }, label))),
+        h('div', { class: 'barleft' },
+          h('div', { class: 'seg views', role: 'group', 'aria-label': 'View' },
+            h('button', { type: 'button', 'aria-pressed': String(state.view === 'all'), onclick: () => { state.view = 'all'; render(); } }, 'News'),
+            ...VIEWS.filter(([v]) => v !== 'all').map(([v, label]) => h('button', { type: 'button', 'aria-pressed': String(state.view === v), onclick: () => { state.view = v; render(); } }, label))),
+          state.view !== 'all' ? null : exploreButton()),
         state.view !== 'all' ? null : h('div', { class: 'sentiment' }, h('span', { class: 'lbl' }, 'Sentiment'),
           seg('sentiment', state.filters.sentiment, [['', 'All'], ['positive', 'Positive'], ['neutral', 'Neutral'], ['negative', 'Negative']]))),
       state.view !== 'all' ? null : h('div', { class: 'bar bar2' }, selectsEl()),
+      state.view !== 'all' ? null : h('div', { id: 'explore', hidden: !state.explore.open }, state.explore.open ? explorePanel() : null),
     );
+  }
+
+  // ── Explore: one quiet button; the panel lists ministries / people / parties / states with story counts ──
+  function exploreButton() {
+    const on = !!exploreActive();
+    return h('button', { type: 'button', class: 'explore-btn', id: 'explore-btn', 'aria-expanded': String(state.explore.open), 'aria-controls': 'explore',
+      onclick: () => toggleExplore() }, `Explore${on ? ' · 1' : ''} `, h('span', { class: 'car', 'aria-hidden': 'true' }, state.explore.open ? '▲' : '▼'));
+  }
+  function toggleExplore(open = !state.explore.open) {
+    state.explore.open = open;
+    const box = document.getElementById('explore');
+    if (box) { box.hidden = !open; box.replaceChildren(...(open ? [explorePanel()] : [])); }
+    const b = document.getElementById('explore-btn'); if (b) b.replaceWith(exploreButton());
+    if (open) document.querySelector('#explore .xfind')?.focus({ preventScroll: true });
+  }
+  function setExplore(key, value) {
+    for (const [k] of EXPLORE) delete state.filters[k];
+    if (value) state.filters[key] = value;
+    state.explore.open = false; state.explore.find = '';
+    if (state.view !== 'all') { state.view = 'all'; render(); return; }
+    const box = document.getElementById('explore'); if (box) { box.hidden = true; box.replaceChildren(); }
+    const b = document.getElementById('explore-btn'); if (b) b.replaceWith(exploreButton());
+    writeUrl(); load(true);
+    window.scrollTo({ top: 0 });
+  }
+  function explorePanel() {
+    const ex = state.explore;
+    const [key, , tag, facet] = EXPLORE.find(([k]) => k === ex.tab) || EXPLORE[0];
+    const counts = state.facets?.[facet] || {};
+    let items = Object.entries(counts).filter(([n]) => n && n.length < 80);
+    if (key === 'ministry') for (const m of window.RW_MINISTRIES || []) if (!(m in counts)) items.push([m, 0]);
+    items.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    const q = ex.find.trim().toLowerCase();
+    const zeroes = items.filter(([, c]) => !c).length;
+    const limit = key === 'ministry' ? Infinity : 60;
+    let shown = q ? items.filter(([n]) => n.toLowerCase().includes(q)) : items.filter(([, c]) => c || ex.all);
+    const more = !q && shown.length > limit && !ex.all;
+    if (more) shown = shown.slice(0, limit);
+    const f = state.filters;
+    const range = f.from || f.to ? `${f.from ? shortDate(f.from) : 'start'} – ${f.to ? shortDate(f.to) : 'today'}` : 'the latest updates';
+    const chips = h('div', { class: 'chips' }, ...(shown.length ? shown.map(([n, c]) =>
+      h('button', { type: 'button', class: `chip${c ? '' : ' zero'}${state.filters[key] === n ? ' sel' : ''}`, onclick: () => setExplore(key, n) }, n, h('i', {}, String(c))))
+      : [h('p', { class: 'meta' }, q ? 'No match.' : 'Nothing tagged in these stories yet.')]));
+    const tabs = h('div', { class: 'xtabs', role: 'tablist' }, ...EXPLORE.map(([k, label]) =>
+      h('button', { type: 'button', role: 'tab', class: k === ex.tab ? 'on' : '', 'aria-selected': String(k === ex.tab),
+        onclick: () => { ex.tab = k; ex.find = ''; ex.all = false; toggleExplore(true); } }, label)));
+    const find = h('input', { class: 'xfind', type: 'search', placeholder: `Find a ${tag.toLowerCase()}…`, value: ex.find, 'aria-label': `Find a ${tag.toLowerCase()}`,
+      oninput: (e) => { ex.find = e.target.value; const box = document.querySelector('#explore .chips'); const fresh = explorePanel().querySelector('.chips'); if (box && fresh) box.replaceWith(fresh); } });
+    return h('div', { class: 'xpanel' },
+      h('div', { class: 'xhead' }, tabs, find),
+      h('p', { class: 'xnote' }, `Number of stories in ${range} · choose one to see its news`),
+      chips,
+      key === 'ministry' && !q && zeroes ? h('button', { type: 'button', class: 'xmore', onclick: () => { ex.all = !ex.all; toggleExplore(true); } },
+        ex.all ? 'Hide ministries with no coverage' : `Show all ${items.length} ministries and departments, including those with no coverage ›`) : null,
+      more ? h('button', { type: 'button', class: 'xmore', onclick: () => { ex.all = true; toggleExplore(true); } }, `Show all ${items.length} ›`) : null);
+  }
+  // Summary line above the list while an Explore choice is active.
+  function focusLine() {
+    const act = exploreActive();
+    if (!act) return null;
+    const [key, , tag] = act;
+    const list = state.flashes;
+    const n = list.length;
+    const s = { positive: 0, neutral: 0, negative: 0 };
+    for (const f of list) s[f.sentiment || 'neutral'] = (s[f.sentiment || 'neutral'] || 0) + 1;
+    const pc = (x) => (n ? Math.round((100 * x) / n) : 0);
+    const names = {};
+    for (const f of list) for (const p of new Set(f.entities?.people || [])) if (!(key === 'person' && p.toLowerCase() === state.filters.person.toLowerCase())) names[p] = (names[p] || 0) + 1;
+    const top = Object.entries(names).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([p]) => p);
+    const f = state.filters;
+    const range = f.from || f.to ? `${f.from ? shortDate(f.from) : 'start'} – ${f.to ? shortDate(f.to) : 'today'}` : 'recent';
+    return h('div', { class: 'focus' },
+      h('span', { class: 'tag' }, `${tag}: ${state.filters[key]}`, h('button', { type: 'button', title: 'Clear', 'aria-label': 'Clear', onclick: () => setExplore(key, '') }, '✕')),
+      h('span', { class: 'stat' }, h('b', {}, `${n}${state.cursor ? '+' : ''} ${n === 1 ? 'story' : 'stories'}`), ` · ${range}`),
+      n ? h('span', { class: 'stat' }, 'Tone ', h('span', { class: 'mini', 'aria-hidden': 'true' },
+        h('span', { class: 'p', style: `width:${pc(s.positive)}%` }), h('span', { class: 'n', style: `width:${pc(s.neutral)}%` }), h('span', { class: 'x', style: `width:${pc(s.negative)}%` })),
+        ` ${pc(s.positive)}% positive · ${pc(s.negative)}% negative`) : null,
+      top.length ? h('span', { class: 'stat' }, 'Most named: ', h('b', {}, top[0]), top.slice(1).map((p) => `, ${p}`).join('')) : null);
   }
   const selectsEl = () => h('div', { class: 'selects' },
     (window.RW_WATCH || []).length ? h('button', { type: 'button', class: 'watch', 'aria-pressed': String(!!state.filters.watch), title: `Watchlist: ${window.RW_WATCH.join(', ')}`, onclick: () => setFilter('watch', state.filters.watch ? '' : '1') }, '★ Watchlist') : null,
@@ -325,9 +417,9 @@
     const list = document.getElementById('list');
     if (!list) return;
     if (!state.flashes.length) {
-      list.replaceChildren(h('p', { class: 'empty' }, Object.keys(state.filters).length ? 'Nothing matches.' : 'No flashes yet.'));
+      list.replaceChildren(...[focusLine(), h('p', { class: 'empty' }, Object.keys(state.filters).length ? 'Nothing matches.' : 'No flashes yet.')].filter(Boolean));
     } else {
-      const out = [];
+      const out = [focusLine()].filter(Boolean);
       let lastDay = null;
       const when = (f) => Date.parse(f.published_at || f.updated_at) || 0;
       state.flashes.sort((a, b) => when(b) - when(a));
@@ -355,7 +447,7 @@
       if (token !== loadToken) return;
       const facetsChanged = reset && JSON.stringify(fc) !== JSON.stringify(state.facets);
       state.facets = fc;
-      if (facetsChanged) { const c = document.querySelector('.selects'); if (c) c.replaceWith(selectsEl()); }
+      if (facetsChanged) { const c = document.querySelector('.selects'); if (c) c.replaceWith(selectsEl()); if (state.explore.open) toggleExplore(true); }
       state.flashes = reset ? r.flashes : [...state.flashes, ...r.flashes];
       state.keys = new Set(state.flashes.map((f) => `${f.event_key}:${f.revision}`));
       state.cursor = r.next_cursor;
@@ -619,6 +711,10 @@
     const parties = Object.entries(partyTotals).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([p]) => p);
     const people = totals(days, 'people'), peoplePrev = totals(prev, 'people');
     const ministries = totals(days, 'ministries');
+    // Rows open the News view filtered to that person/ministry over the same period.
+    const goRow = (key, name, cells) => h('tr', { class: 'lnk', tabindex: '0', title: `See the news on ${name}`,
+      onclick: () => { state.filters.from = cut; delete state.filters.to; setExplore(key, name); },
+      onkeydown: (e) => { if (e.key === 'Enter') e.currentTarget.click(); } }, ...cells.map((c) => h('td', {}, String(c))), h('td', { class: 'go' }, 'View stories ›'));
     const tile = (label, value, sub) => h('div', { class: 'tile' }, h('div', { class: 'tl' }, label), h('div', { class: 'tv' }, value), sub ? h('div', { class: 'ts' }, sub) : null);
     box.replaceChildren(h('section', { class: 'trends' },
       h('div', { class: 'trend-head' }, h('h2', {}, 'Coverage trends'), seg),
@@ -634,10 +730,10 @@
       parties.length ? [h('h3', {}, 'Stories mentioning each party, per day'), legendEl(parties.map((p, k) => [p, SERIES[k]])), partyChart(days, parties, width),
         dataTable(['Date', ...parties], days.map((d) => [shortDate(d.date), ...parties.map((p) => d.parties[p] || 0)]))] : null,
       h('div', { class: 'cols2' },
-        h('div', {}, h('h3', {}, 'Most-mentioned people'), h('table', { class: 'rank' }, h('thead', {}, h('tr', {}, h('th', {}, 'Name'), h('th', {}, 'Stories'), h('th', {}, `Prev. ${range}d`))),
-          h('tbody', {}, ...Object.entries(people).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([n, v]) => h('tr', {}, h('td', {}, n), h('td', {}, v), h('td', {}, peoplePrev[n] || 0)))))),
-        h('div', {}, h('h3', {}, 'Ministries in the news'), Object.keys(ministries).length ? h('table', { class: 'rank' }, h('thead', {}, h('tr', {}, h('th', {}, 'Ministry'), h('th', {}, 'Stories'))),
-          h('tbody', {}, ...Object.entries(ministries).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([n, v]) => h('tr', {}, h('td', {}, n), h('td', {}, v))))) : h('p', { class: 'meta' }, 'Ministry tags start from 5 Dec 2026.'))),
+        h('div', {}, h('h3', {}, 'Most-mentioned people'), h('table', { class: 'rank' }, h('thead', {}, h('tr', {}, h('th', {}, 'Name'), h('th', {}, 'Stories'), prev.length ? h('th', {}, `Prev. ${range}d`) : null, h('th', {}, ''))),
+          h('tbody', {}, ...Object.entries(people).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([n, v]) => goRow('person', n, [n, v, ...(prev.length ? [peoplePrev[n] || 0] : [])]))))),
+        h('div', {}, h('h3', {}, 'Ministries in the news'), Object.keys(ministries).length ? h('table', { class: 'rank' }, h('thead', {}, h('tr', {}, h('th', {}, 'Ministry'), h('th', {}, 'Stories'), h('th', {}, ''))),
+          h('tbody', {}, ...Object.entries(ministries).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([n, v]) => goRow('ministry', n, [n, v])))) : h('p', { class: 'meta' }, 'Ministry tags start from 5 Dec 2026.'))),
     ));
   };
 

@@ -13,6 +13,8 @@ import { seedDemo } from '../src/seed/demo.js';
 import { listFlashes, flashDetail } from '../src/web/queries.js';
 import { loadCatalog } from '../src/pipeline/catalog.js';
 import { config } from '../src/lib/env.js';
+import { MINISTRIES } from '../src/lib/schema.js';
+import { PARTY_ALIASES } from '../src/lib/parties.js';
 
 process.env.LOG_SILENT = '1';
 const staticDir = process.argv.includes('--static') ? process.argv[process.argv.indexOf('--static') + 1] : null;
@@ -88,6 +90,7 @@ const local = `
     return out;
   }
   // Watchlist: terms published with the data (config/watchlist.json); matched on headline, summary, points and entities.
+  function normPartyLocal(x) { const k = String(x).trim(); return PARTY_LOOKUP_LOCAL.get(k.toLowerCase()) || k; }
   function watchMatch(f) {
     const terms = (DATA.watchlist || []).map((t) => String(t).trim()).filter((t) => t.length >= 2);
     if (!terms.length) return false;
@@ -115,6 +118,7 @@ const local = `
     if (u.pathname === '/api/sources') return { sources: DATA.sources };
     if (u.pathname === '/api/social') return DATA.social || { accounts: [], posts: [] };
     const has = (list, v) => list.map((x) => String(x).toLowerCase()).includes(String(v).toLowerCase());
+    const hasParty = (list, v) => list.some((x) => normPartyLocal(x).toLowerCase() === String(v).toLowerCase());
     const istDay = (iso) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date(iso));
     const match = (f, skip = '') => {
       const q = (p.get('q') || '').toLowerCase();
@@ -123,7 +127,8 @@ const local = `
       if (p.get('from') && istDay(t) < p.get('from')) return false;
       if (p.get('to') && istDay(t) > p.get('to')) return false;
       if (skip !== 'f' && p.get('state') && !has(f.states, p.get('state'))) return false;
-      if (skip !== 'f' && p.get('party') && !has(f.entities.parties, p.get('party'))) return false;
+      if (skip !== 'f' && p.get('party') && !hasParty(f.entities.parties, p.get('party'))) return false;
+      if (skip !== 'f' && p.get('person') && !has(f.entities.people, p.get('person'))) return false;
       if (skip !== 'f' && p.get('topic') && !f.topics.includes(p.get('topic'))) return false;
       if (skip !== 'f' && p.get('source') && ![f.source, ...f.related_sources].some((s) => s.id === p.get('source'))) return false;
       if (skip !== 'f' && p.get('language') && f.original_language !== p.get('language')) return false;
@@ -141,11 +146,13 @@ const local = `
       return true;
     };
     if (u.pathname === '/api/facets') {
-      const c = { topics: {}, states: {}, parties: {}, sources: {}, languages: {}, verification: {}, ministries: {} };
+      const c = { topics: {}, states: {}, parties: {}, people: {}, sources: {}, languages: {}, verification: {}, ministries: {} };
       const inc = (o, k) => { o[k] = (o[k] || 0) + 1; };
       for (const f of (pool || DATA.flashes).filter((x) => match(x, 'f'))) {
         (f.ministries || []).forEach((x) => inc(c.ministries, x));
-        f.topics.forEach((x) => inc(c.topics, x)); f.states.forEach((x) => inc(c.states, x)); f.entities.parties.forEach((x) => inc(c.parties, x));
+        f.topics.forEach((x) => inc(c.topics, x)); [...new Set(f.states)].forEach((x) => inc(c.states, x));
+        [...new Set(f.entities.parties.map(normPartyLocal))].forEach((x) => inc(c.parties, x));
+        [...new Set(f.entities.people || [])].forEach((x) => inc(c.people, x));
         [f.source, ...f.related_sources].forEach((s) => inc(c.sources, s.id)); inc(c.languages, f.original_language); inc(c.verification, f.verification_status);
       }
       return c;
@@ -279,6 +286,9 @@ const DATA = {
   revisions: ${staticDir ? '{}' : esc(revisions)},
   social: ${esc({ accounts: JSON.parse(fs.readFileSync(path.join(root, 'config', 'social-accounts.json'), 'utf8')), posts: [] })},
 };
+// Union ministries/departments for the Explore panel, and party spellings folded to one name.
+window.RW_MINISTRIES = ${esc(MINISTRIES)};
+const PARTY_LOOKUP_LOCAL = new Map(Object.entries(${esc(PARTY_ALIASES)}).flatMap(([k, vs]) => vs.map((v) => [v, k])));
 // ───────────────────────────────────────────────────────────────────────
 ${js}
 </script>

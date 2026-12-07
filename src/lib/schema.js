@@ -69,10 +69,11 @@ export const MINISTRIES = ['PMO', 'Home Affairs', 'Finance', 'Defence', 'Externa
   'Education', 'Agriculture & Farmers Welfare', 'Railways', 'Road Transport & Highways', 'Commerce & Industry', 'Electronics & IT',
   'Information & Broadcasting', 'Rural Development', 'Housing & Urban Affairs', 'Labour & Employment', 'Environment & Climate Change',
   'Petroleum & Natural Gas', 'Power', 'Civil Aviation', 'Parliamentary Affairs', 'Women & Child Development', 'Social Justice & Empowerment',
-  'Tribal Affairs', 'Minority Affairs', 'Jal Shakti', 'Cooperation', 'Communications', 'Coal & Mines', 'Food & Consumer Affairs',
-  'Ports & Shipping', 'Youth Affairs & Sports', 'Culture & Tourism', 'Science & Technology', 'MSME', 'Corporate Affairs',
+  'Tribal Affairs', 'Minority Affairs', 'Jal Shakti', 'Cooperation', 'Communications', 'Coal', 'Mines', 'Food & Consumer Affairs',
+  'Ports & Shipping', 'Youth Affairs & Sports', 'Culture', 'Tourism', 'Science & Technology', 'MSME', 'Corporate Affairs',
   'Personnel (DoPT)', 'North Eastern Region', 'Panchayati Raj', 'Fisheries & Animal Husbandry', 'Textiles', 'Steel', 'Heavy Industries',
-  'New & Renewable Energy', 'Chemicals & Fertilizers', 'Skill Development', 'AYUSH'];
+  'New & Renewable Energy', 'Chemicals & Fertilizers', 'Skill Development', 'AYUSH', 'Earth Sciences', 'Food Processing Industries',
+  'Statistics & Programme Implementation', 'Space (Dept.)', 'Atomic Energy (Dept.)'];
 
 /** Schema for the per-article LLM enrichment response. */
 export const ENRICH_SCHEMA = {

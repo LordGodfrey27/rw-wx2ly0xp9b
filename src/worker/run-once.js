@@ -21,8 +21,12 @@ import { pollMeltwaterSocial, exportSocial, loadSocialAccounts, backfillHandles 
 export function exportSiteData(db, cfg = config) {
   const { flashes } = listFlashes(db, { section: 'live', limit: 100, demo: 'exclude' });
   // Up to 7 days, max 400 flashes
-  const more = db.all("SELECT payload_json FROM flash WHERE status='published' AND is_demo=0 AND sort_at >= ? ORDER BY sort_at DESC LIMIT 400",
-    new Date(Date.now() - 7 * 86400_000).toISOString()).map((r) => JSON.parse(r.payload_json));
+  // Indian and international stories are capped separately, so the (far fewer) foreign-media reports are not pushed out by volume.
+  const week = new Date(Date.now() - 7 * 86400_000).toISOString();
+  const pick = (scope, limit) => db.all(`SELECT f.payload_json FROM flash f JOIN news_event e ON e.id = f.event_id
+      WHERE f.status='published' AND f.is_demo=0 AND f.sort_at >= ? AND e.scope = ? ORDER BY f.sort_at DESC LIMIT ?`, week, scope, limit)
+    .map((r) => JSON.parse(r.payload_json));
+  const more = [...pick('india', 400), ...pick('international', 100)].sort((a, b) => String(b.updated_at || b.published_at).localeCompare(String(a.updated_at || a.published_at)));
   const all = more.length >= flashes.length ? more : flashes;
   const revisions = Object.fromEntries(all.map((f) => [f.event_key, flashDetail(db, f.event_key)?.revisions || []]));
   const st = getSystemStatus(db, cfg);

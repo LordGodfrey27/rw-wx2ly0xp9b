@@ -139,7 +139,7 @@ export const FLASH_SCHEMA = {
     headline_en: str(200, { minLength: 3 }),
     summary_en: str(500, { minLength: 3 }),
     original_headline: str(400, { minLength: 1 }),
-    original_language: { type: 'string', enum: ['en', 'hi', 'ta', 'bn'] },
+    original_language: { type: 'string', enum: ['en', 'hi', 'ta', 'bn', 'kn', 'ml', 'gu', 'te', 'mr', 'or', 'pa', 'ur', 'as'] },
     published_at: { type: 'string', format: 'date-time', nullable: true },
     event_at: { type: 'string', format: 'date-time', nullable: true },
     updated_at: { type: 'string', format: 'date-time' },

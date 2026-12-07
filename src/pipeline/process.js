@@ -13,6 +13,8 @@ export const KP_VERSION = 3;
 
 export const LLM_RELEVANCE_THRESHOLD = 0.7;
 export const FALLBACK_RELEVANCE_THRESHOLD = 0.3;
+/** Languages with keyword relevance/India-scope signals; others need the model. */
+export const KEYWORD_LANGS = ['en', 'hi', 'ta', 'bn'];
 
 export async function enrichArticle(article, feed, llm, { cfg = {}, db = null } = {}) {
   if (llm?.available) {
@@ -57,6 +59,13 @@ export async function processArticle(db, articleId, { llm, cfg = {}, reenrich = 
 
   // Cheap prefilter before spending model tokens.
   const h = heuristicRelevance({ ...a, beat: feed.beat });
+  // Languages without keyword signals (mr, te, kn, ml, gu, or, pa, ur, as) can only be judged by the model:
+  // while it is unavailable they wait as 'deferred' and are re-checked once it is back, instead of being dropped.
+  const modelOnlyLang = !KEYWORD_LANGS.includes(a.language);
+  if (!reenrich && h.score === 0 && !h.nonPolitical.length && !llm?.available && modelOnlyLang) {
+    db.run("UPDATE raw_article SET enrich_status='deferred' WHERE id=?", a.id);
+    return { outcome: 'deferred' };
+  }
   if (!reenrich && h.score === 0 && (h.nonPolitical.length || !llm?.available || a.language === 'en')) {
     db.run("UPDATE raw_article SET enrich_status='irrelevant', relevance=0 WHERE id=?", a.id);
     return { outcome: 'irrelevant' };
@@ -64,12 +73,16 @@ export async function processArticle(db, articleId, { llm, cfg = {}, reenrich = 
 
   // India scope (cheap, before spending model tokens): headline + teaser must show an Indian political signal.
   // (Keyword signals exist for en/hi/ta/bn; other Indian languages are judged by the model, which scores non-Indian politics < 0.1.)
-  if (!reenrich && ['en', 'hi', 'ta', 'bn'].includes(a.language) && !isIndiaRelated(`${a.title} ${a.description || ''}`)) {
+  if (!reenrich && KEYWORD_LANGS.includes(a.language) && !isIndiaRelated(`${a.title} ${a.description || ''}`)) {
     db.run("UPDATE raw_article SET enrich_status='irrelevant', relevance=0 WHERE id=?", a.id);
     return { outcome: 'not_india' };
   }
   const { enr, mode } = await enrichArticle(a, feed, llm, { cfg, db });
   const threshold = mode === 'done' ? LLM_RELEVANCE_THRESHOLD : FALLBACK_RELEVANCE_THRESHOLD;
+  if (mode !== 'done' && modelOnlyLang && enr.politics_relevance < threshold) {
+    db.run("UPDATE raw_article SET enrich_status='deferred' WHERE id=?", a.id);
+    return { outcome: 'deferred' };
+  }
   if (enr.politics_relevance < threshold) {
     db.run("UPDATE raw_article SET enrich_status='irrelevant', relevance=?, enrichment_json=? WHERE id=?", enr.politics_relevance, JSON.stringify(enr), a.id);
     return { outcome: 'irrelevant' };

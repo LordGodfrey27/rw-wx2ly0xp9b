@@ -9,7 +9,7 @@ import { openDb } from '../db/index.js';
 import { loadCatalog, syncCatalog, isFeedEnabled } from '../pipeline/catalog.js';
 import { createLlm, describeKey } from '../pipeline/llm.js';
 import { createWorker } from './index.js';
-import { sweepOutOfScope, mergeLateDuplicates } from '../pipeline/flash.js';
+import { sweepOutOfScope, mergeLateDuplicates, buildFlash } from '../pipeline/flash.js';
 import { processArticle, KP_VERSION } from '../pipeline/process.js';
 import { writeArchive, ARCHIVE_DAYS } from './archive.js';
 import { runBriefing } from './briefing.js';
@@ -80,6 +80,17 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   // Look ahead 3 min so feeds due just after this pass are not skipped until the next scheduled run (~10 min).
   const queued = worker.scheduleDuePolls(new Date(Date.now() + 3 * 60_000));
   await worker.drain();
+  // One-off (7 Dec): regional-language stories dropped before 'deferred' existed get a second look once the model is back.
+  if (!db.get("SELECT 1 FROM meta WHERE k = 'requeue_regional_v1'")) {
+    db.run(`UPDATE raw_article SET enrich_status = 'deferred' WHERE enrich_status = 'irrelevant' AND event_id IS NULL
+      AND language NOT IN ('en','hi','ta','bn') AND COALESCE(published_at, fetched_at) >= ?`, new Date(Date.now() - 12 * 3600_000).toISOString());
+    // Stories whose flash failed to save because their language was missing from the schema list are rebuilt.
+    for (const e of db.all(`SELECT DISTINCT a.event_id id FROM raw_article a LEFT JOIN flash f ON f.event_id = a.event_id
+        WHERE a.event_id IS NOT NULL AND f.id IS NULL AND a.fetched_at >= ? LIMIT 150`, new Date(Date.now() - 36 * 3600_000).toISOString())) {
+      try { await buildFlash(db, e.id, { llm, cfg: config, reason: 'language_fix' }); } catch (err) { logger.warn('flash rebuild failed', { event: e.id, error: err.message }); }
+    }
+    db.run("INSERT INTO meta(k, v) VALUES ('requeue_regional_v1', ?)", new Date().toISOString());
+  }
   worker.maintenance();
   await worker.drain(); // any re-enrichment queued by maintenance
   const outOfScope = sweepOutOfScope(db);

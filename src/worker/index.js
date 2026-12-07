@@ -88,7 +88,9 @@ export function createWorker({ db, cfg = config, catalog, llm, fetchImpl, lookup
     // Re-enrich recent fallback items once the LLM is available again
     let reenrich = 0;
     if (llm?.available) {
-      for (const a of db.all("SELECT id FROM raw_article WHERE enrich_status = 'fallback' AND fetched_at >= ? LIMIT 50", iso(6))) {
+      const due = db.all(`SELECT id FROM raw_article WHERE (enrich_status = 'fallback' AND fetched_at >= ?)
+        OR (enrich_status = 'deferred' AND COALESCE(published_at, fetched_at) >= ?) ORDER BY id DESC LIMIT 50`, iso(6), iso(12));
+      for (const a of due) {
         enqueue(db, 'process_article', { articleId: a.id, reenrich: true }, { dedupeKey: `reenrich:${a.id}`, maxAttempts: 2 });
         reenrich++;
       }

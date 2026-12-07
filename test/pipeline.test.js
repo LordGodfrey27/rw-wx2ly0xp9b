@@ -292,3 +292,16 @@ test('already published non-India flashes are swept out of the feed', async () =
   assert.equal(flashOf(db, id).status, 'out_of_scope');
   assert.equal(sweepOutOfScope(db), 0);
 });
+
+test('regional-language story is deferred (not dropped) while the model is unavailable, then processed when it returns', async () => {
+  const db = tmpDb();
+  const mr = insertFeed(db, { publisher: 'tv9marathi.com', language: 'mr' });
+  const id = addArticle(db, mr, { title: 'मुख्यमंत्र्यांनी मंत्रिमंडळ विस्ताराची घोषणा केली' });
+  const off = await processArticle(db, id, { llm: null, cfg });
+  assert.equal(off.outcome, 'deferred');
+  assert.equal(db.get('SELECT enrich_status s FROM raw_article WHERE id = ?', id).s, 'deferred');
+  const llm = mockLlm(db, cfg, { 'मंत्रिमंडळ विस्ताराची': { headline_en: 'Maharashtra Chief Minister announces cabinet expansion', states: ['Maharashtra'] } });
+  const on = await processArticle(db, id, { llm, cfg, reenrich: true });
+  assert.notEqual(on.outcome, 'deferred');
+  assert.notEqual(on.outcome, 'irrelevant');
+});

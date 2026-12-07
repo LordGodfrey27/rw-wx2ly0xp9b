@@ -26,10 +26,11 @@ export function recoverExpiredLeases(db, now = new Date()) {
     now.toISOString(), now.toISOString()).changes;
 }
 
+// Feed checks always go first (the site never goes stale behind a backlog); then the newest stories first.
 export function claimJob(db, workerId, { leaseMs = 5 * 60_000, types = null, now = new Date() } = {}) {
   return db.tx(() => {
     const typeFilter = types ? `AND type IN (${types.map(() => '?').join(',')})` : '';
-    const row = db.get(`SELECT id FROM job WHERE status='queued' AND run_at <= ? ${typeFilter} ORDER BY run_at, id LIMIT 1`, now.toISOString(), ...(types || []));
+    const row = db.get(`SELECT id FROM job WHERE status='queued' AND run_at <= ? ${typeFilter} ORDER BY CASE type WHEN 'poll_feed' THEN 0 WHEN 'maintenance' THEN 1 ELSE 2 END, run_at DESC, id DESC LIMIT 1`, now.toISOString(), ...(types || []));
     if (!row) return null;
     db.run("UPDATE job SET status='running', locked_by=?, locked_until=?, attempts=attempts+1, updated_at=? WHERE id=? AND status='queued'",
       workerId, new Date(now.getTime() + leaseMs).toISOString(), now.toISOString(), row.id);

@@ -149,11 +149,14 @@ const local = `
       const c = { topics: {}, states: {}, parties: {}, people: {}, sources: {}, languages: {}, verification: {}, ministries: {} };
       const inc = (o, k) => { o[k] = (o[k] || 0) + 1; };
       for (const f of (pool || DATA.flashes).filter((x) => match(x, 'f'))) {
-        (f.ministries || []).forEach((x) => inc(c.ministries, x));
-        f.topics.forEach((x) => inc(c.topics, x)); [...new Set(f.states)].forEach((x) => inc(c.states, x));
-        [...new Set(f.entities.parties.map(normPartyLocal))].forEach((x) => inc(c.parties, x));
-        [...new Set(f.entities.people || [])].forEach((x) => inc(c.people, x));
-        [f.source, ...f.related_sources].forEach((s) => inc(c.sources, s.id)); inc(c.languages, f.original_language); inc(c.verification, f.verification_status);
+        try {
+          const e = f.entities || {};
+          (f.ministries || []).forEach((x) => inc(c.ministries, x));
+          (f.topics || []).forEach((x) => inc(c.topics, x)); [...new Set(f.states || [])].forEach((x) => inc(c.states, x));
+          [...new Set((e.parties || []).map(normPartyLocal))].forEach((x) => inc(c.parties, x));
+          [...new Set(e.people || [])].forEach((x) => inc(c.people, x));
+          [f.source, ...(f.related_sources || [])].filter(Boolean).forEach((s) => inc(c.sources, s.id)); inc(c.languages, f.original_language); inc(c.verification, f.verification_status);
+        } catch (err) { console.warn('facets: skipped one story', err); }
       }
       return c;
     }

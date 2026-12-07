@@ -314,7 +314,17 @@
   function explorePanel() {
     const ex = state.explore;
     const [key, , tag, facet] = EXPLORE.find(([k]) => k === ex.tab) || EXPLORE[0];
-    const counts = state.facets?.[facet] || {};
+    // Counts come from the facets call; if that failed, count the stories already on the page.
+    let counts = state.facets?.[facet];
+    if (!counts || !Object.keys(counts).length) {
+      counts = {};
+      const add = (k) => { if (k) counts[k] = (counts[k] || 0) + 1; };
+      for (const f of state.flashes) {
+        const e = f.entities || {};
+        const vals = facet === 'ministries' ? f.ministries : facet === 'people' ? e.people : facet === 'parties' ? (e.parties || []).map(normPartyUI) : f.states;
+        [...new Set(vals || [])].forEach(add);
+      }
+    }
     let items = Object.entries(counts).filter(([n]) => n && n.length < 80);
     if (key === 'ministry') for (const m of window.RW_MINISTRIES || []) if (!(m in counts)) items.push([m, 0]);
     items.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));

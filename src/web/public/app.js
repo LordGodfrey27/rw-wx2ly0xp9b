@@ -271,10 +271,6 @@
     const seg = (key, current, options) => h('div', { class: 'seg', role: 'group' }, ...options.map(([v, l]) =>
       h('button', { type: 'button', 'aria-pressed': String((current || '') === v), onclick: () => setFilter(key, v) }, l)));
     return h('form', { class: 'controls', role: 'search', onsubmit: (e) => e.preventDefault() },
-      state.view !== 'all' ? null : h('div', { class: 'searchline' },
-        h('input', { type: 'search', 'aria-label': 'Search', placeholder: 'Search political news', value: state.filters.q || '', maxlength: '100',
-          oninput: (e) => { clearTimeout(t); t = setTimeout(() => setFilter('q', e.target.value.trim()), 350); } })),
-      state.view !== 'all' ? null : dateControls(),
       h('div', { class: 'bar' },
         h('div', { class: 'barleft' },
           h('div', { class: 'seg views', role: 'group', 'aria-label': 'View' },
@@ -283,6 +279,10 @@
           state.view !== 'all' ? null : exploreButton()),
         state.view !== 'all' ? null : h('div', { class: 'sentiment' }, h('span', { class: 'lbl' }, 'Sentiment'),
           seg('sentiment', state.filters.sentiment, [['', 'All'], ['positive', 'Positive'], ['neutral', 'Neutral'], ['negative', 'Negative']]))),
+      state.view !== 'all' ? null : h('div', { class: 'searchline' },
+        h('input', { type: 'search', 'aria-label': 'Search', placeholder: 'Search political news', value: state.filters.q || '', maxlength: '100',
+          oninput: (e) => { clearTimeout(t); t = setTimeout(() => setFilter('q', e.target.value.trim()), 350); } })),
+      state.view !== 'all' ? null : dateControls(),
       state.view !== 'all' ? null : h('div', { class: 'bar bar2' }, selectsEl()),
       state.view !== 'all' ? null : h('div', { id: 'explore', hidden: !state.explore.open }, state.explore.open ? explorePanel() : null),
     );
@@ -722,7 +722,7 @@
     const days = all.filter((d) => d.date >= cut), prev = all.filter((d) => d.date >= prevCut && d.date < cut);
     const sum = (list, f) => list.reduce((a, d) => a + f(d), 0);
     const totals = (list, key) => { const m = {}; for (const d of list) for (const [k, v] of Object.entries(d[key] || {})) m[k] = (m[k] || 0) + v; return m; };
-    const width = Math.max(300, Math.min(880, box.clientWidth || 700));
+    const width = Math.max(300, Math.min(1240, box.clientWidth || 700));
     const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Range' }, ...[7, 30, 90].map((n) => h('button', { type: 'button', 'aria-pressed': String(range === n), onclick: () => { state.trendRange = n; VIEW_LOADERS.trends(); } }, `${n} days`)));
     if (!days.length) { box.replaceChildren(h('div', { class: 'trend-head' }, h('h2', {}, 'Coverage trends'), seg), h('p', { class: 'empty' }, 'No data for this period yet.')); return; }
     const rated = sum(days, (d) => (d.stance.favourable || 0) + (d.stance.unfavourable || 0) + (d.stance.neutral || 0));
@@ -812,9 +812,11 @@
       h('button', { type: 'button', 'aria-pressed': String(!state.socialHandle), onclick: () => { state.socialHandle = ''; writeUrl(); loadSocial(); } }, 'All accounts'),
       ...accounts.map((a) => h('button', { type: 'button', 'aria-pressed': String(state.socialHandle.toLowerCase() === a.handle.toLowerCase()),
         onclick: () => { state.socialHandle = a.handle; writeUrl(); loadSocial(); } }, `@${a.handle}`)));
-    const note = h('p', { class: 'note social-note' }, 'Official posts from party accounts on X. These are party statements, not verified news.');
+    const note = h('div', { class: 'view-head' },
+      h('div', {}, h('h2', {}, 'Party posts on X'), h('p', { class: 'meta' }, 'Official posts from party accounts. These are party statements, not verified news.')),
+      (data.posts || []).some((p) => p.handle) || !(data.posts || []).length ? chips : null);
     if (!posts.length) {
-      box.replaceChildren(chips, note, h('p', { class: 'empty' }, 'No posts yet. They appear here once the Meltwater connection is active.'),
+      box.replaceChildren(note, h('p', { class: 'empty' }, 'No posts yet. They appear here once the Meltwater connection is active.'),
         h('ul', { class: 'reports' }, ...accounts.map((a) => h('li', {}, ext(`https://x.com/${a.handle}`, `@${a.handle}`), h('small', {}, `${a.name} · ${a.party}`)))));
       return;
     }
@@ -829,8 +831,7 @@
           h('span', {}, p.posted_at ? `${hm(p.posted_at)} · ${ago(p.posted_at)}` : 'time unknown')),
         h('blockquote', { class: 'twitter-tweet', 'data-dnt': 'true', 'data-conversation': 'none' }, ext(p.url, 'View this post on X'))));
     }
-    const anyHandle = (data.posts || []).some((p) => p.handle);
-    box.replaceChildren(...(anyHandle ? [chips] : []), note, ...out);
+    box.replaceChildren(note, h('div', { class: 'posts' }, ...out));
     loadXWidgets(box);
   }
 
@@ -867,7 +868,9 @@
     try {
       const [src, st] = await Promise.all([api('/api/sources'), api('/api/status')]);
       applyStatus(st);
-      box.replaceChildren(h('p', { class: 'back' }, h('a', { href: '/' }, '← Live')),
+      box.replaceChildren(h('div', { class: 'view-head' },
+          h('div', {}, h('h2', {}, 'Sources & status'), h('p', { class: 'meta' }, `${src.sources.filter((x) => x.enabled).length} active feeds · ${st.feeds.healthy} healthy`)),
+          h('a', { class: 'back', href: '/' }, '← Back to news')),
         h('h3', { class: 'day' }, 'Status'),
         h('dl', { class: 'facts' },
           h('div', { class: 'row' }, h('dt', {}, 'Update service'), h('dd', {}, st.worker_ok ? 'Running' : 'Not reporting')),
@@ -875,7 +878,7 @@
           h('div', { class: 'row' }, h('dt', {}, 'Healthy feeds'), h('dd', {}, `${st.feeds.healthy} of ${st.feeds.enabled}`)),
           h('div', { class: 'row' }, h('dt', {}, 'Data'), h('dd', {}, st.stale ? 'Stale' : 'Fresh'))),
         h('h3', { class: 'day' }, 'Sources'),
-        h('ul', { class: 'reports' }, ...src.sources.map((s) => h('li', {}, ext(s.url, s.name),
+        h('ul', { class: 'reports src-list' }, ...src.sources.map((s) => h('li', {}, ext(s.url, s.name),
           h('small', {}, `${LANG_LABEL[s.language] || s.language} · ${s.tier} tier · ${s.enabled ? s.health : 'disabled'}${s.last_success_at ? ` · updated ${ago(s.last_success_at)}` : ''}`)))),
         h('p', { class: 'note' }, 'Tier is an editorial classification, not a fact check. Outlets with the same owner count as one source for verification.'));
     } catch (e) {

@@ -315,3 +315,40 @@ table.rank td.go { color: var(--navy); font-size: 13px; text-align: right; white
   .chips { max-height: 300px; }
   .focus { padding: 10px 12px; gap: 6px 12px; }
 }
+
+/* ── Consistent page structure: tabs in the same place on every view, one header style per view ── */
+.controls > .bar:first-child { margin-top: 2px; }
+.controls > .searchline { margin-top: 14px; }
+.view-head, .brief-head, .trend-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 24px; margin: 26px 0 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.view-head h2, .brief-head h2, .trend-head h2 { font-size: 24px; line-height: 1.2; color: var(--navy); margin: 0; letter-spacing: -.01em; }
+.view-head .meta, .brief-head .meta { margin: 6px 0 0; }
+.view-head .back { font-size: 14.5px; color: var(--navy); text-decoration: none; }
+.brief-actions { align-items: center; }
+.brief h3, .trends h3 { font-size: 18px; color: var(--navy); margin: 30px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.brief .dev { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.brief .dev h4 { margin: 0 0 4px; line-height: 1.4; }
+.brief .dev .meta { margin: 0; }
+.brief p, .brief .points { max-width: 92ch; }
+.brief .bars { margin: 10px 0; max-width: 720px; }
+.tiles { gap: 14px; margin: 4px 0 8px; }
+.tile { padding: 14px 16px; border-radius: 8px; }
+.cols2 { gap: 40px; margin-top: 8px; }
+.cols2 table.rank { max-width: none; }
+.trends svg { max-width: 100%; height: auto; }
+.social .day, #social .day { margin-top: 18px; }
+.post { padding: 16px 0; }
+@media (min-width: 1024px) {
+  .controls > .searchline, .controls > .dates { margin-top: 18px; }
+  .posts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+  .posts > .day { grid-column: 1 / -1; }
+  .src-list { columns: 2; column-gap: 48px; }
+  .src-list li { break-inside: avoid; }
+}
+@media (max-width: 600px) {
+  .view-head, .brief-head, .trend-head { margin: 18px 0 12px; padding-bottom: 10px; align-items: flex-start; }
+  .view-head h2, .brief-head h2, .trend-head h2 { font-size: 21px; }
+  .brief-actions { width: 100%; }
+  .brief-actions select { flex: 1; min-width: 0; }
+  .controls > .searchline { margin-top: 12px; }
+}
+.brief .inprogress { max-width: none; }

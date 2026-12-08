@@ -305,3 +305,19 @@ test('regional-language story is deferred (not dropped) while the model is unava
   assert.notEqual(on.outcome, 'deferred');
   assert.notEqual(on.outcome, 'irrelevant');
 });
+
+test('foreign-media report about India without political keywords is judged by the model, not dropped', async () => {
+  const db = tmpDb();
+  const intl = insertFeed(db, { publisher: 'khaleejtimes.com', language: 'en' });
+  db.run("UPDATE feed_source SET scope = 'international' WHERE id = ?", intl.id);
+  const id = addArticle(db, intl, { title: "India's top court orders review of Kashmir detentions" });
+  const off = await processArticle(db, id, { llm: null, cfg });
+  assert.equal(off.outcome, 'deferred');
+  const llm = mockLlm(db, cfg, { 'Kashmir detentions': { headline_en: "India's Supreme Court orders review of Kashmir detentions", states: ['Jammu and Kashmir'] } });
+  const on = await processArticle(db, id, { llm, cfg, reenrich: true });
+  assert.ok(!['deferred', 'irrelevant'].includes(on.outcome), on.outcome);
+  // The same headline from an Indian outlet still goes through the normal keyword check.
+  const ind = insertFeed(db, { publisher: 'example.in', language: 'en' });
+  const id2 = addArticle(db, ind, { title: "India's top court orders review of Kashmir detentions" });
+  assert.notEqual((await processArticle(db, id2, { llm: null, cfg })).outcome, 'deferred');
+});

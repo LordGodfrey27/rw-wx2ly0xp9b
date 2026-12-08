@@ -12,6 +12,7 @@ import { createWorker } from './index.js';
 import { sweepOutOfScope, mergeLateDuplicates, buildFlash } from '../pipeline/flash.js';
 import { processArticle, KP_VERSION } from '../pipeline/process.js';
 import { writeArchive, ARCHIVE_DAYS } from './archive.js';
+import { heuristicRelevance, isIndiaRelated } from '../pipeline/classify.js';
 import { runBriefing } from './briefing.js';
 import { runAlerts, loadWatchlist } from '../pipeline/alerts-telegram.js';
 import { listFlashes, flashDetail } from '../web/queries.js';
@@ -96,6 +97,18 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       try { await buildFlash(db, e.id, { llm, cfg: config, reason: 'language_fix' }); } catch (err) { logger.warn('flash rebuild failed', { event: e.id, error: err.message }); }
     }
     db.run("INSERT INTO meta(k, v) VALUES ('requeue_regional_v1', ?)", new Date().toISOString());
+  }
+  // One-off (8 Dec): foreign-media reports about India dropped by the keyword check since 2 Dec get a model review.
+  if (!db.get("SELECT 1 FROM meta WHERE k = 'requeue_intl_v1'")) {
+    let n = 0;
+    for (const a of db.all(`SELECT a.id, a.title, a.description, a.language FROM raw_article a JOIN feed_source f ON f.id = a.feed_id
+        WHERE f.scope = 'international' AND a.enrich_status = 'irrelevant' AND a.enrichment_json IS NULL AND a.event_id IS NULL
+        AND COALESCE(a.published_at, a.fetched_at) >= '2026-12-01T18:30:00.000Z'`)) {
+      if (heuristicRelevance(a).nonPolitical.length || !isIndiaRelated(`${a.title} ${a.description || ''}`)) continue;
+      db.run("UPDATE raw_article SET enrich_status = 'deferred' WHERE id = ?", a.id); n++;
+    }
+    if (process.env.GITHUB_ACTIONS) console.log(`::notice title=International backfill::queued ${n} foreign-media reports about India for review`);
+    db.run("INSERT INTO meta(k, v) VALUES ('requeue_intl_v1', ?)", new Date().toISOString());
   }
   worker.maintenance();
   await worker.drain(started + budgetMs + 60_000); // any re-enrichment queued by maintenance

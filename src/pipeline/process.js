@@ -62,11 +62,16 @@ export async function processArticle(db, articleId, { llm, cfg = {}, reenrich = 
   // Languages without keyword signals (mr, te, kn, ml, gu, or, pa, ur, as) can only be judged by the model:
   // while it is unavailable they wait as 'deferred' and are re-checked once it is back, instead of being dropped.
   const modelOnlyLang = !KEYWORD_LANGS.includes(a.language);
-  if (!reenrich && h.score === 0 && !h.nonPolitical.length && !llm?.available && modelOnlyLang) {
+  // Foreign outlets often write about India without the Indian political vocabulary the keyword check looks for
+  // ("India's top court", "New Delhi warns"): an India-related report from an international feed is judged by the
+  // model rather than dropped on keywords, and waits as 'deferred' while the model is unavailable.
+  const intlIndia = feed?.scope === 'international' && !h.nonPolitical.length && isIndiaRelated(`${a.title} ${a.description || ''}`);
+  const needsModel = modelOnlyLang || (intlIndia && h.score === 0);
+  if (!reenrich && h.score === 0 && !h.nonPolitical.length && !llm?.available && (modelOnlyLang || intlIndia)) {
     db.run("UPDATE raw_article SET enrich_status='deferred' WHERE id=?", a.id);
     return { outcome: 'deferred' };
   }
-  if (!reenrich && h.score === 0 && (h.nonPolitical.length || !llm?.available || a.language === 'en')) {
+  if (!reenrich && h.score === 0 && (h.nonPolitical.length || !llm?.available || (a.language === 'en' && !intlIndia))) {
     db.run("UPDATE raw_article SET enrich_status='irrelevant', relevance=0 WHERE id=?", a.id);
     return { outcome: 'irrelevant' };
   }
@@ -79,7 +84,7 @@ export async function processArticle(db, articleId, { llm, cfg = {}, reenrich = 
   }
   const { enr, mode } = await enrichArticle(a, feed, llm, { cfg, db });
   const threshold = mode === 'done' ? LLM_RELEVANCE_THRESHOLD : FALLBACK_RELEVANCE_THRESHOLD;
-  if (mode !== 'done' && modelOnlyLang && enr.politics_relevance < threshold) {
+  if (mode !== 'done' && needsModel && enr.politics_relevance < threshold) {
     db.run("UPDATE raw_article SET enrich_status='deferred' WHERE id=?", a.id);
     return { outcome: 'deferred' };
   }

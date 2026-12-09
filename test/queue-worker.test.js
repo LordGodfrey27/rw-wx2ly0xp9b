@@ -133,3 +133,12 @@ test('migrations: fresh database gets every model table; re-running is a no-op',
   ins();
   assert.throws(ins, /UNIQUE/);
 });
+
+test('re-enrich: an item still waiting after an earlier attempt (AI was down) is queued again', async () => {
+  const { enqueue } = await import('../src/worker/queue.js');
+  const db = tmpDb();
+  const a = enqueue(db, 'process_article', { articleId: 1, reenrich: true }, { dedupeKey: 'reenrich:1' });
+  db.run("UPDATE job SET status='done' WHERE id=?", a.id);
+  assert.equal(enqueue(db, 'process_article', { articleId: 1, reenrich: true }, { dedupeKey: 'reenrich:1' }).requeued, undefined);
+  assert.equal(enqueue(db, 'process_article', { articleId: 1, reenrich: true }, { dedupeKey: 'reenrich:1', requeueIfFinished: true }).requeued, true);
+});

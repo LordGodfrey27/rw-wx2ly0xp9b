@@ -95,7 +95,8 @@ export function createWorker({ db, cfg = config, catalog, llm, fetchImpl, lookup
         OR (enrich_status = 'deferred' AND ${intl} AND COALESCE(published_at, fetched_at) >= ?)
         ORDER BY (${intl}) DESC, id DESC LIMIT 50`, iso(6), iso(12), iso(9 * 24));
       for (const a of due) {
-        enqueue(db, 'process_article', { articleId: a.id, reenrich: true }, { dedupeKey: `reenrich:${a.id}`, maxAttempts: 2 });
+        // requeueIfFinished: an earlier attempt that ran while the AI was down left the item waiting; try again now.
+        enqueue(db, 'process_article', { articleId: a.id, reenrich: true }, { dedupeKey: `reenrich:${a.id}`, maxAttempts: 2, requeueIfFinished: true });
         reenrich++;
       }
     }

@@ -64,6 +64,9 @@ jobs:
           MELTWATER_API_KEY: ${{ secrets.MELTWATER_API_KEY }}
           MELTWATER_SEARCH_ID: ${{ vars.MELTWATER_SEARCH_ID }}
           SOCIAL_REFRESH_MINUTES: "15"
+          # Tone re-rating of older stories: off while only the free Gemini quota is available (it would use up the day's share).
+          # Set the repository variable TONE_BACKFILL_PER_RUN to 10 once Grok credit is active.
+          TONE_BACKFILL_PER_RUN: ${{ vars.TONE_BACKFILL_PER_RUN || '0' }}
           SENSITIVE_REVIEW_MODE: flag
           FEED_USER_AGENT: IndiaPoliticsFlashBot/1.0 (+https://github.com/${{ github.repository }})
         run: |

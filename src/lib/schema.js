@@ -75,6 +75,12 @@ export const MINISTRIES = ['PMO', 'Home Affairs', 'Finance', 'Defence', 'Externa
   'New & Renewable Energy', 'Chemicals & Fertilizers', 'Skill Development', 'AYUSH', 'Earth Sciences', 'Food Processing Industries',
   'Statistics & Programme Implementation', 'Space (Dept.)', 'Atomic Energy (Dept.)'];
 
+/** Tone of the coverage towards each named party, person or Union ministry (not the tone of the event). */
+const TONES = { type: 'array', maxItems: 10, items: { type: 'object', required: ['name', 'tone'],
+  properties: { name: str(80, { minLength: 2 }), kind: str(20), tone: str(20), reason: str(160) } } }; // tone/confidence are normalised in flash.js (mergeTones)
+/** Merged per-subject tone on a flash: { "<name>": { tone, kind?, reason? } }. */
+const FLASH_TONES = { type: 'object' };
+
 /** Schema for the per-article LLM enrichment response. */
 export const ENRICH_SCHEMA = {
   type: 'object', additionalProperties: false,
@@ -82,6 +88,7 @@ export const ENRICH_SCHEMA = {
     'why_it_matters', 'claim_type', 'sensitivity', 'wire_agency', 'states', 'sentiment'],
   properties: {
     key_points: KEY_POINTS,
+    tones: TONES,
     sentiment: { type: 'string', enum: ['positive', 'neutral', 'negative'] },
     govt_stance: { type: 'string', enum: GOVT_STANCE },
     ministries: { type: 'array', maxItems: 4, items: { type: 'string', enum: MINISTRIES } },
@@ -157,6 +164,7 @@ export const FLASH_SCHEMA = {
     why_it_matters: str(300),
     key_points: KEY_POINTS,
     govt_stance: { type: 'string', enum: GOVT_STANCE },
+    tones: FLASH_TONES,
     ministries: { type: 'array', maxItems: 6, items: str(60) },
     source_languages: { type: 'array', maxItems: 12, items: str(10) },
     scope: { type: 'string', enum: ['india', 'international'] },

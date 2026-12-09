@@ -43,6 +43,13 @@ export function mediaRecord(f, types = {}) {
     st: (f.states || []).slice(0, 6),
     l: f.original_language || 'en',
   };
+  // Tone towards each named subject (AI only): tn = { name: p|n|g }, tr = { name: reason }.
+  if (f.tones && typeof f.tones === 'object') {
+    const code = { positive: 'p', neutral: 'n', negative: 'g' };
+    const tn = {}, tr = {};
+    for (const [name, v] of Object.entries(f.tones)) { if (!code[v?.tone]) continue; tn[name] = code[v.tone]; if (v.reason) tr[name] = String(v.reason).slice(0, 140); }
+    if (Object.keys(tn).length) { rec.tn = tn; if (Object.keys(tr).length) rec.tr = tr; }
+  }
   if (f.scope === 'international') rec.x = 1;
   if (f.ai_generated) rec.a = 1;
   if (f.ai_generated && f.summary_en) rec.sm = String(f.summary_en).slice(0, 280);

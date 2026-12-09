@@ -28,7 +28,7 @@ export async function enrichArticle(article, feed, llm, { cfg = {}, db = null } 
       art?.text ? `Article text (from the publisher's page; use for analysis, do not quote at length):\n${art.text}` : 'Article text: (not available — work from the headline and teaser only)',
     ].filter(Boolean).join('\n');
     try {
-      const { value } = await llm.structured({ purpose: 'enrich_article', system: ENRICH_SYSTEM, user, schema: ENRICH_SCHEMA, ref: `article:${article.id}` });
+      const { value } = await llm.structured({ purpose: 'enrich_article', system: ENRICH_SYSTEM, user, schema: ENRICH_SCHEMA, maxTokens: 1300, ref: `article:${article.id}` });
       // Deterministic wire detection backs up the model.
       value.wire_agency = value.wire_agency || detectWireAgency(article);
       value.kp_v = KP_VERSION;

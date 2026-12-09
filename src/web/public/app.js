@@ -53,7 +53,7 @@
   }
   const xesc = (v) => String(v ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').slice(0, 32000);
   const colName = (i) => { let s = ''; for (i++; i; i = Math.floor((i - 1) / 26)) s = String.fromCharCode(65 + ((i - 1) % 26)) + s; return s; };
-  function xlsx(headers, rows, widths, linkCol) {
+  function sheetXml({ headers, rows, widths, linkCol }) {
     const cell = (v, r, c, style) => {
       const ref = `${colName(c)}${r}`;
       if (c === linkCol && v) return `<c r="${ref}" t="str" s="3"><f>HYPERLINK("${xesc(v).replace(/&quot;/g, '""')}","Open")</f><v>Open</v></c>`;
@@ -63,15 +63,20 @@
       ...rows.map((row, i) => `<row r="${i + 2}">${row.map((v, c) => cell(v, i + 2, c, 2)).join('')}</row>`)].join('');
     const last = `${colName(headers.length - 1)}${rows.length + 1}`;
     const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${sheetRows}</sheetData><autoFilter ref="A1:${last}"/></worksheet>`;
+    return sheet;
+  }
+  /** Workbook with one sheet per entry: [{ name, headers, rows, widths, linkCol }]. */
+  function xlsxBook(sheets) {
     return zip([
-      ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+      ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
       ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
-      ['xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Live Wire" sheetId="1" r:id="rId1"/></sheets></workbook>'],
-      ['xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+      ['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((x, i) => `<sheet name="${xesc(x.name).slice(0, 31)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`],
+      ['xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rIdS" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
       ['xl/styles.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><u/><sz val="11"/><color rgb="FF1F3A68"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F3A68"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
-      ['xl/worksheets/sheet1.xml', sheet],
+      ...sheets.map((x, i) => [`xl/worksheets/sheet${i + 1}.xml`, sheetXml(x)]),
     ]);
   }
+  const xlsx = (headers, rows, widths, linkCol) => xlsxBook([{ name: 'Live Wire', headers, rows, widths, linkCol }]);
   const VER_TEXT = { official_confirmation: 'Official confirmation', corroborated: 'Corroborated', single_source: 'Single source', unverified_single_source: 'Single source', disputed: 'Disputed', needs_review: 'Under review' };
   function downloadExcel(flashes) {
     const when = (f) => f.published_at || f.updated_at;
@@ -718,7 +723,10 @@
   // ── Media Intelligence: one subject's press coverage against three comparators (from media/<day>.json) ──
   const MI = { days: new Map(), index: null };
   const MI_TYPES = [['all', 'All media'], ['national', 'National press'], ['regional', 'Regional & language press'], ['broadcast', 'TV & broadcast'], ['digital', 'Digital-native'], ['international', 'International outlets']];
-  const MI_TONE = [['p', 'Positive', '#257de0'], ['n', 'Neutral', '#b4bac2'], ['g', 'Negative', '#e5484d']];
+  const MI_TONE = [['p', 'Positive', '#2f9e5b'], ['n', 'Neutral', '#e2b52b'], ['g', 'Negative', '#e5484d']];
+  const MI_TIPS = { stories: 'Stories naming the subject', reports: 'Outlets that carried these stories', sov: "Subject's share of all mentions", tone: '% positive minus % negative', t1: 'Major national outlets' };
+  const miInfo = (tip) => h('span', { class: 'mi-info', tabindex: '0', role: 'note', 'aria-label': tip, 'data-tip': tip }, 'i');
+  const miAll = { pub: false, jour: false };
   const MI_DEFAULT = { subject: 'party:BJP', comps: ['party:INC', 'party:AAP', 'party:TMC'], range: 7, type: 'all', dark: false };
   const miPrefs = (() => { try { return { ...MI_DEFAULT, ...JSON.parse(localStorage.getItem('rw-mi') || '{}') }; } catch { return { ...MI_DEFAULT }; } })();
   const miSave = () => { try { localStorage.setItem('rw-mi', JSON.stringify(miPrefs)); } catch { /* storage unavailable */ } };
@@ -729,6 +737,8 @@
     if (kind === 'person') return r.e.includes(name) || r.h.toLowerCase().includes(name.toLowerCase());
     return r.m.includes(name);
   };
+  // Tone towards a subject comes from the AI's per-subject rating; stories without one are 'u' (not rated).
+  const miTone = (r, spec) => r.tn?.[miName(spec)] || 'u';
   const dayList = (n, back = 0) => Array.from({ length: n }, (_, i) => istDate(new Date(Date.now() - (back + n - 1 - i) * 86400_000)));
   async function miLoad(dates) {
     if (!MI.index || Date.now() - MI.index.at > 120_000) {
@@ -743,10 +753,18 @@
       if (r.ok) MI.days.set(d, (await r.json()).stories || []);
     }));
   }
+  function miExcel(X) {
+    const blob = xlsxBook(X.sheets.map(([name, headers, rows, widths]) => ({ name, headers, rows, widths, linkCol: headers[headers.length - 1] === 'Link' ? headers.length - 1 : -1 })));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${X.file}.xlsx`;
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  addEventListener('afterprint', () => document.body.classList.remove('mi-printing'));
   const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0);
   const fmtN = (n) => new Intl.NumberFormat('en-IN').format(n);
-  const toneBar = (t, total) => h('span', { class: 'mi-tb', title: MI_TONE.map(([k, l]) => `${l} ${t[k] || 0}`).join(' · ') },
-    ...MI_TONE.map(([k, , c]) => (t[k] ? h('i', { style: `width:${(100 * t[k]) / total}%;background:${c}` }) : null)));
+  const toneBar = (t, total) => { const r = (t.p || 0) + (t.n || 0) + (t.g || 0);
+    return h('span', { class: 'mi-tb', title: `${MI_TONE.map(([k, l]) => `${l} ${t[k] || 0}`).join(' · ')}${t.u ? ` · Not rated ${t.u}` : ''}` },
+      ...MI_TONE.map(([k, , c]) => (t[k] ? h('i', { style: `width:${(100 * t[k]) / (total || r || 1)}%;background:${c}` }) : null)),
+      t.u && total ? h('i', { class: 'u', style: `width:${(100 * t.u) / total}%` }) : null); };
 
   function miDailyChart(days, width) {
     const W = width, H = 210, L = 34, R = 8, T = 24, B = 24, H2 = 92, gap = 18;
@@ -800,10 +818,10 @@
     const S = P.subject, sName = miName(S);
     const mine = now.filter((r) => miMatch(r, S)), minePrev = before.filter((r) => miMatch(r, S));
     const all4 = [S, ...P.comps];
-    const tone = (list) => { const t = { p: 0, n: 0, g: 0, u: 0 }; for (const r of list) t[r.s]++; return t; };
-    const sov = all4.map((spec) => { const list = now.filter((r) => miMatch(r, spec)); return { spec, n: list.length, t: tone(list) }; });
+    const tone = (list, spec) => { const t = { p: 0, n: 0, g: 0, u: 0 }; for (const r of list) t[miTone(r, spec)]++; return t; };
+    const sov = all4.map((spec) => { const list = now.filter((r) => miMatch(r, spec)); return { spec, n: list.length, t: tone(list, spec) }; });
     const sovTotal = sov.reduce((a, x) => a + x.n, 0);
-    const t = tone(mine), rated = t.p + t.n + t.g, net = rated ? Math.round(((t.p - t.g) / rated) * 100) : null;
+    const t = tone(mine, S), rated = t.p + t.n + t.g, net = rated ? Math.round(((t.p - t.g) / rated) * 100) : null;
     const reports = mine.reduce((a, r) => a + r.o.length, 0), t1 = mine.reduce((a, r) => a + r.o.filter((o) => O[o]?.t1).length, 0);
     const change = havePrev >= range && minePrev.length ? Math.round(((mine.length - minePrev.length) / minePrev.length) * 100) : null;
     const aiShare = pct(now.filter((r) => r.a).length, now.length);
@@ -821,7 +839,7 @@
     const outletCount = {}, jour = {}, typeCount = {};
     for (const r of mine) {
       for (const o of r.o) { outletCount[o] = (outletCount[o] || 0) + 1; typeCount[typeOf(o)] = (typeCount[typeOf(o)] || 0) + 1; }
-      for (const [o, a] of r.j) { if (P.type !== 'all' && typeOf(o) !== P.type) continue; const k = `${a}|${o}`; (jour[k] ||= { a, o, n: 0, t: { p: 0, n: 0, g: 0, u: 0 } }).n++; jour[k].t[r.s]++; }
+      for (const [o, a] of r.j) { if (P.type !== 'all' && typeOf(o) !== P.type) continue; const k = `${a}|${o}`; (jour[k] ||= { a, o, n: 0, t: { p: 0, n: 0, g: 0, u: 0 } }).n++; jour[k].t[miTone(r, S)]++; }
     }
     const tags = (list) => { const m = new Map(); for (const r of list) for (const [kind, vals] of [['person', r.e], ['ministry', r.m], ['state', r.st]]) for (const v of new Set(vals)) { if (v === sName) continue; const k = `${kind}|${v}`; m.set(k, (m.get(k) || 0) + 1); } return m; };
     const tagNow = tags(mine), tagPrev = tags(minePrev);
@@ -837,56 +855,87 @@
         return vals.length ? h('optgroup', { label: g }, ...vals.map((v) => h('option', { value: v, selected: v === value ? '' : null }, miName(v)))) : null; })));
     const rerun = () => { miSave(); VIEW_LOADERS.media(); };
     const width = Math.max(300, Math.min(1240, box.clientWidth || 700));
-    const kpi = (label, value, sub, extra) => h('div', { class: 'mi-kpi' }, h('div', { class: 'tl' }, label), h('div', { class: 'tv' }, value), sub ? h('div', { class: 'ts' }, sub) : null, extra || null);
+    const kpi = (label, tip, value, sub, extra) => h('div', { class: 'mi-kpi' }, h('div', { class: 'tl' }, label, miInfo(tip)), h('div', { class: 'tv' }, value), sub ? h('div', { class: 'ts' }, sub) : null, extra || null);
     const panel = (title, note, ...kids) => h('section', { class: 'mi-card' }, h('h3', {}, title), note ? h('p', { class: 'mi-note' }, note) : null, ...kids);
-    const nameCell = (o) => [O[o]?.n || o, O[o]?.t1 ? h('span', { class: 'mi-t1', title: 'Tier-1 outlet' }, 'T1') : null];
+    const nameCell = (o) => [O[o]?.n || o, O[o]?.t1 ? h('span', { class: 'mi-t1', title: MI_TIPS.t1 }, 'T1') : null];
     const maxType = Math.max(1, ...Object.values(typeCount));
     const sevenOnly = range > 7 && haveDays.length < range;
+    const pubRows = Object.entries(outletCount).sort((a, b) => b[1] - a[1]);
+    const jourRows = Object.values(jour).sort((a, b) => b.n - a.n);
+    // "See all": the full ranked list in place, with a search box; collapsed it shows the top 8.
+    const seeAll = (key, total, noun) => (total > 8 ? h('div', { class: 'mi-seeall' },
+      miAll[key] ? h('input', { type: 'search', class: 'mi-q', placeholder: `Search ${noun}`, 'aria-label': `Search ${noun}`,
+        oninput: (e) => { const q = e.target.value.trim().toLowerCase(); for (const tr of e.target.closest('.mi-card').querySelectorAll('tbody tr')) tr.hidden = !!q && !tr.dataset.q.includes(q); } }) : null,
+      h('button', { type: 'button', class: 'mi-link', onclick: () => { miAll[key] = !miAll[key]; VIEW_LOADERS.media(); } }, miAll[key] ? 'Show top 8' : `See all (${total})`)) : null);
+    const listed = (key, rows, text) => rows.slice(0, miAll[key] ? rows.length : 8).map((x, i) => [x, i, text(x).toLowerCase()]);
 
+    const periodText = haveDays.length ? `${haveDays[0]} to ${haveDays[haveDays.length - 1]}` : '';
+    const X = { sName, file: `Live-Wire_Media-Intelligence_${sName.replace(/[^\w-]+/g, '-')}_${haveDays[0] || ''}_to_${haveDays[haveDays.length - 1] || ''}`, sheets: [
+      ['Summary', ['Measure', 'Value'], [['Subject', sName], ['Compared with', P.comps.map(miName).join(', ')], ['Period', periodText], ['Media type', MI_TYPES.find(([v]) => v === P.type)[1]],
+        ['Stories mentioning subject', mine.length], ['Change vs previous period', change === null ? 'n/a' : `${change}%`], ['Outlet reports', reports], ['Tier-1 share of outlet reports', `${pct(t1, reports)}%`],
+        ['Share of voice', `${pct(sov[0].n, sovTotal)}%`], ['Net tone (% positive minus % negative, rated stories)', net === null ? 'n/a' : net],
+        ['Positive', t.p], ['Neutral', t.n], ['Negative', t.g], ['Not rated (not read by the AI)', t.u], ['Stories in period (all subjects)', now.length], ['AI-read share', `${aiShare}%`],
+        ['How tone is rated', 'For each story the AI rates how the coverage reflects on each named party, person or ministry: positive (credited, praised, wins, approval), negative (criticised, accused, investigated, defeated, setback), neutral (factual, balanced, or the subject criticising others). Low-confidence ratings count as neutral.']], [34, 90]],
+      ['Daily', ['Date', 'Stories', 'Outlet reports', 'Unusual spike', 'Most widely carried story'], series.map((d) => [d.date, d.stories, d.reports, d.spike ? 'Yes' : '', d.top || '']), [12, 9, 14, 12, 90]],
+      ['Share of voice', ['Name', 'Mentions', 'Share', 'Positive', 'Neutral', 'Negative', 'Not rated'], sov.map((x) => [miName(x.spec), x.n, `${pct(x.n, sovTotal)}%`, x.t.p, x.t.n, x.t.g, x.t.u]), [24, 10, 9, 9, 9, 9, 10]],
+      ['Media types', ['Media type', 'Outlet reports', 'Share'], MI_TYPES.slice(1).map(([k, l]) => [l, typeCount[k] || 0, `${pct(typeCount[k] || 0, reports)}%`]), [28, 14, 9]],
+      ['Publications', ['Rank', 'Outlet', 'Media type', 'Tier-1', 'Stories', 'Share of subject stories'], pubRows.map(([o, n], i) => [i + 1, O[o]?.n || o, (MI_TYPES.find(([v]) => v === typeOf(o)) || [, ''])[1], O[o]?.t1 ? 'Yes' : '', n, `${pct(n, mine.length)}%`]), [6, 36, 24, 8, 9, 12]],
+      ['Journalists', ['Rank', 'Journalist', 'Outlet', 'Stories', 'Positive', 'Neutral', 'Negative', 'Not rated'], jourRows.map((x, i) => [i + 1, x.a, O[x.o]?.n || x.o, x.n, x.t.p, x.t.n, x.t.g, x.t.u]), [6, 28, 34, 9, 9, 9, 9, 10]],
+      ['Narratives', ['Type', 'Name', 'Stories', 'Change vs previous period'], narratives.map((x) => [x.kind, x.v, x.n, havePrev >= range ? x.d : 'n/a']), [10, 32, 9, 14]],
+      ['Coverage', ['Date', 'Headline', 'Lead outlet', 'Outlets', 'Journalist', `Tone for ${sName}`, 'Reason', 'Link'],
+        [...mine].sort((a, b) => b.o.length - a.o.length || String(b.d).localeCompare(String(a.d))).map((r) => [r.day, r.h, O[r.o[0]]?.n || r.o[0], r.o.length, r.j[0]?.[1] || '',
+          (MI_TONE.find(([k]) => k === miTone(r, S)) || [, 'Not rated'])[1], r.tr?.[sName] || '', r.u || '']), [11, 60, 26, 8, 20, 12, 50, 8]],
+    ] };
     box.replaceChildren(analyticsSwitch(), h('div', { class: `mi${P.dark ? ' mi-dark' : ''}` },
       h('div', { class: 'mi-bar-top' },
         pick(S, (v) => { P.subject = v; rerun(); }, 'Subject'),
         ...P.comps.map((c, i) => pick(c, (v) => { P.comps[i] = v; rerun(); }, `Compare ${i + 1}`)),
         h('div', { class: 'seg', role: 'group', 'aria-label': 'Period' }, ...[7, 30, 90].map((n) => h('button', { type: 'button', 'aria-pressed': String(range === n), onclick: () => { P.range = n; rerun(); } }, `${n}D`))),
         h('label', { class: 'mi-pick' }, h('span', {}, 'Media type'), h('select', { onchange: (e) => { P.type = e.target.value; rerun(); } }, ...MI_TYPES.map(([v, l]) => h('option', { value: v, selected: v === P.type ? '' : null }, l)))),
-        h('button', { type: 'button', class: 'mi-theme', 'aria-pressed': String(!!P.dark), onclick: () => { P.dark = !P.dark; rerun(); } }, P.dark ? 'Light' : 'Dark')),
-      h('p', { class: 'mi-note' }, `${sName} · ${haveDays.length ? `${shortDate(haveDays[0])} – ${shortDate(haveDays[haveDays.length - 1])}` : 'no data'} · ${fmtN(now.length)} stories in the period, ${aiShare}% AI-read (tone and people tags come from the AI)`,
+        h('div', { class: 'mi-actions' },
+          h('button', { type: 'button', class: 'mi-theme', title: 'Save this dashboard as a PDF (choose "Save as PDF" in the print dialog)', onclick: () => { document.body.classList.add('mi-printing'); window.print(); } }, 'Export PDF'),
+          h('button', { type: 'button', class: 'mi-theme', title: 'Download every widget\'s numbers as an Excel file', onclick: () => miExcel(X) }, 'Export Excel'),
+          h('button', { type: 'button', class: 'mi-theme', 'aria-pressed': String(!!P.dark), onclick: () => { P.dark = !P.dark; rerun(); } }, P.dark ? 'Light' : 'Dark'))),
+      h('div', { class: 'mi-print-head' }, h('strong', {}, `Live Wire — Media Intelligence: ${sName} vs ${P.comps.map(miName).join(', ')}`),
+        h('div', {}, `${haveDays.length ? `${shortDate(haveDays[0])} – ${shortDate(haveDays[haveDays.length - 1])} ${haveDays[0].slice(0, 4)}` : ''} · ${MI_TYPES.find(([v]) => v === P.type)[1]} · generated ${new Intl.DateTimeFormat('en-IN', { timeZone: TZ, dateStyle: 'medium', timeStyle: 'short' }).format(new Date())} IST`)),
+      h('p', { class: 'mi-note' }, `${sName} · ${haveDays.length ? `${shortDate(haveDays[0])} – ${shortDate(haveDays[haveDays.length - 1])}` : 'no data'} · ${fmtN(now.length)} stories in the period, ${aiShare}% AI-read. Tone is the AI's rating of how each story reflects on that subject; stories it has not read count as not rated`,
         sevenOnly ? ` · history so far: ${haveDays.length} days` : ''),
       h('div', { class: 'mi-kpis' },
-        kpi('Stories mentioning ' + sName, fmtN(mine.length), change === null ? `No full previous ${range}-day period yet` : `${change >= 0 ? '▲' : '▼'} ${Math.abs(change)}% vs previous ${range} days (${fmtN(minePrev.length)})`),
-        kpi('Outlet reports', fmtN(reports), `${pct(t1, reports)}% from Tier-1 outlets · ${mine.length ? (reports / mine.length).toFixed(1) : 0} outlets per story`),
-        kpi('Share of voice', `${pct(sov[0].n, sovTotal)}%`, `of ${fmtN(sovTotal)} mentions of ${all4.map(miName).join(', ')}`),
-        kpi('Net tone', net === null ? '—' : `${net > 0 ? '+' : ''}${net}`, rated ? `${pct(t.p, rated)}% positive · ${pct(t.n, rated)}% neutral · ${pct(t.g, rated)}% negative` : 'No rated stories', rated ? toneBar(t, rated) : null)),
+        kpi('Stories mentioning ' + sName, MI_TIPS.stories, fmtN(mine.length), change === null ? `No full previous ${range}-day period yet` : `${change >= 0 ? '▲' : '▼'} ${Math.abs(change)}% vs previous ${range} days (${fmtN(minePrev.length)})`),
+        kpi('Outlet reports', MI_TIPS.reports, fmtN(reports), `${pct(t1, reports)}% from Tier-1 outlets · ${mine.length ? (reports / mine.length).toFixed(1) : 0} outlets per story`),
+        kpi('Share of voice', MI_TIPS.sov, `${pct(sov[0].n, sovTotal)}%`, `of ${fmtN(sovTotal)} mentions of ${all4.map(miName).join(', ')}`),
+        kpi('Net tone', MI_TIPS.tone, net === null ? '—' : `${net > 0 ? '+' : ''}${net}`, rated ? `${pct(t.p, rated)}% positive · ${pct(t.n, rated)}% neutral · ${pct(t.g, rated)}% negative · ${fmtN(rated)} of ${fmtN(mine.length)} stories rated`
+          : `None of ${fmtN(mine.length)} stories rated yet: tone towards ${sName} needs the AI`, rated ? toneBar({ p: t.p, n: t.n, g: t.g }, rated) : null)),
       panel('Coverage over time', 'Bars: stories mentioning the subject. ▲ marks an unusual spike; hover a day for its most widely carried story.',
         series.length ? miDailyChart(series, width - 34) : h('p', { class: 'empty' }, 'No coverage in this period.'),
         dataTable(['Date', 'Stories', 'Outlet reports', 'Most widely carried'], series.map((d) => [shortDate(d.date), d.stories, d.reports, d.top || '—']))),
       h('div', { class: 'mi-cols2' },
-        panel('Share of voice and tone', 'Share of all mentions of the four; bar segments show each one\'s tone mix.',
+        panel('Share of voice and tone', 'Share of all mentions of the four. Bar segments: tone towards each (grey = not rated).',
           h('div', { class: 'mi-sov' }, ...sov.map((x, i) => h('div', { class: 'mi-sov-row' },
             h('span', { class: 'mi-sov-name' }, h('i', { class: 'sw', style: `background:${SERIES[i]}` }), miName(x.spec)),
             h('span', { class: 'mi-sov-bar' }, h('span', { class: 'mi-sov-fill', style: `width:${sovTotal ? (100 * x.n) / sovTotal : 0}%` }, x.n ? toneBar(x.t, x.n) : null)),
             h('span', { class: 'mi-sov-val' }, `${pct(x.n, sovTotal)}% · ${fmtN(x.n)}`)))),
-          legendEl(MI_TONE.map(([, l, c]) => [l, c]))),
+          legendEl([...MI_TONE.map(([, l, c]) => [l, c]), ['Not rated', 'var(--mi-track-2)']])),
         panel('Media type mix', `Where ${sName}'s coverage ran, by outlet reports.`,
           h('div', { class: 'mi-sov' }, ...MI_TYPES.slice(1).map(([k, l]) => h('div', { class: 'mi-sov-row' },
             h('span', { class: 'mi-sov-name' }, l),
             h('span', { class: 'mi-sov-bar' }, h('span', { class: 'mi-type-fill', style: `width:${(100 * (typeCount[k] || 0)) / maxType}%` })),
             h('span', { class: 'mi-sov-val' }, `${pct(typeCount[k] || 0, reports)}% · ${fmtN(typeCount[k] || 0)}`)))))),
       h('div', { class: 'mi-cols3' },
-        panel('Top publications', null, h('table', { class: 'rank' }, h('thead', {}, h('tr', {}, h('th', {}, 'Outlet'), h('th', { class: 'num' }, 'Stories'), h('th', { class: 'num' }, 'Share'))),
-          h('tbody', {}, ...Object.entries(outletCount).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([o, n]) => h('tr', {}, h('td', {}, ...nameCell(o)), h('td', { class: 'num' }, String(n)), h('td', { class: 'num' }, `${pct(n, mine.length)}%`)))))),
-        panel('Top journalists', 'Named bylines only (desks and agencies left out). Bar: tone mix of their stories.', Object.keys(jour).length ? h('table', { class: 'rank' }, h('thead', {}, h('tr', {}, h('th', {}, 'Journalist'), h('th', { class: 'num' }, 'Stories'), h('th', {}, 'Tone'))),
-          h('tbody', {}, ...Object.values(jour).sort((a, b) => b.n - a.n).slice(0, 8).map((x) => h('tr', {}, h('td', {}, x.a, h('div', { class: 'mi-sub' }, O[x.o]?.n || x.o)), h('td', { class: 'num' }, String(x.n)), h('td', {}, toneBar(x.t, x.n)))))) : h('p', { class: 'meta' }, 'No named bylines in this coverage.')),
+        panel('Top publications', null, seeAll('pub', pubRows.length, 'outlets'), pubRows.length ? h('div', { class: miAll.pub ? 'mi-all' : '' }, h('table', { class: 'rank' }, h('thead', {}, h('tr', {}, h('th', {}, ''), h('th', {}, 'Outlet'), h('th', { class: 'num' }, 'Stories'), h('th', { class: 'num' }, 'Share'))),
+          h('tbody', {}, ...listed('pub', pubRows, (x) => `${O[x[0]]?.n || x[0]}`).map(([[o, n], i, q]) => h('tr', { 'data-q': q }, h('td', { class: 'mi-rk' }, String(i + 1)), h('td', {}, ...nameCell(o)), h('td', { class: 'num' }, String(n)), h('td', { class: 'num' }, `${pct(n, mine.length)}%`)))))) : h('p', { class: 'meta' }, 'No coverage in this period.')),
+        panel('Top journalists', 'Named bylines only (desks and agencies left out). Bar: their tone towards the subject.', seeAll('jour', jourRows.length, 'journalists'), jourRows.length ? h('div', { class: miAll.jour ? 'mi-all' : '' }, h('table', { class: 'rank' }, h('thead', {}, h('tr', {}, h('th', {}, ''), h('th', {}, 'Journalist'), h('th', { class: 'num' }, 'Stories'), h('th', {}, 'Tone'))),
+          h('tbody', {}, ...listed('jour', jourRows, (x) => `${x.a} ${O[x.o]?.n || ''}`).map(([x, i, q]) => h('tr', { 'data-q': q }, h('td', { class: 'mi-rk' }, String(i + 1)), h('td', {}, x.a, h('div', { class: 'mi-sub' }, O[x.o]?.n || x.o)), h('td', { class: 'num' }, String(x.n)), h('td', {}, toneBar(x.t, x.n))))))) : h('p', { class: 'meta' }, 'No named bylines in this coverage.')),
         panel('Rising narratives', `People, ministries and states most often in this coverage${havePrev >= range ? '; ▲ shows growth vs the previous period' : ''}. Tap to see the stories.`,
           narratives.length ? h('div', { class: 'mi-pills' }, ...narratives.map((x) => h('button', { type: 'button', class: `mi-pill k-${x.kind}`, style: `--w:${Math.min(1, x.n / narratives[0].n)}`,
             onclick: () => { state.filters.from = cur[0]; delete state.filters.to; setExplore(x.kind, x.v); } }, x.v, h('span', { class: 'n' }, String(x.n)), havePrev >= range && x.d > 0 ? h('span', { class: 'up' }, `▲${x.d}`) : null))) : h('p', { class: 'meta' }, 'Not enough tagged coverage yet.'))),
       panel('Top coverage', 'The five stories about the subject carried by the most outlets.',
-        h('div', { class: 'mi-feed' }, ...topStories.map((r) => { const j = r.j[0]; const tn = MI_TONE.find(([k]) => k === r.s);
+        h('div', { class: 'mi-feed' }, ...topStories.map((r) => { const j = r.j[0]; const ts = miTone(r, S); const tn = MI_TONE.find(([k]) => k === ts); const why = r.tr?.[sName];
           return h('article', { class: 'mi-story' },
             h('div', { class: 'mi-story-h' }, h('a', { href: `/flash/${encodeURIComponent(r.k)}` }, r.h)),
             h('div', { class: 'meta' }, h('span', {}, `${O[r.o[0]]?.n || r.o[0]}${r.o.length > 1 ? ` +${r.o.length - 1}` : ''}`), j ? h('span', {}, `By ${j[1]}`) : null, h('span', {}, shortDate(r.day)),
-              h('span', {}, `${r.o.length} outlet${r.o.length > 1 ? 's' : ''}`), h('span', { class: `mi-badge t-${r.s}` }, tn ? tn[1] : 'Not rated')),
-            h('details', { class: 'mi-snip' }, h('summary', {}, 'View snippet'), h('p', {}, r.sm || 'No AI summary for this story yet; open it for the original report.')));
+              h('span', {}, `${r.o.length} outlet${r.o.length > 1 ? 's' : ''}`), h('span', { class: `mi-badge t-${ts}`, title: why ? `Towards ${sName}: ${why}` : `Tone towards ${sName}` }, tn ? `${tn[1]} for ${sName}` : 'Not rated')),
+            h('details', { class: 'mi-snip' }, h('summary', {}, 'View snippet'), h('p', {}, r.sm || 'No AI summary for this story yet; open it for the original report.'), why ? h('p', { class: 'mi-why' }, `Why ${tn ? tn[1].toLowerCase() : 'rated'} for ${sName}: ${why}`) : null));
         }))),
     ));
   };

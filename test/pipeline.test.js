@@ -321,3 +321,25 @@ test('foreign-media report about India without political keywords is judged by t
   const id2 = addArticle(db, ind, { title: "India's top court orders review of Kashmir detentions" });
   assert.notEqual((await processArticle(db, id2, { llm: null, cfg })).outcome, 'deferred');
 });
+
+test('per-subject tone: each named subject is rated on its own and carried on the story', async () => {
+  const { mergeTones } = await import('../src/pipeline/flash.js');
+  const db = tmpDb();
+  const feed = insertFeed(db, {});
+  const id = addArticle(db, feed, { title: 'Congress slams BJP government over delimitation bill in Lok Sabha' });
+  const llm = mockLlm(db, cfg, { 'Congress slams BJP': { headline_en: 'Congress criticises BJP government over delimitation bill',
+    tones: [{ name: 'BJP', kind: 'party', tone: 'negative', confidence: 0.8, reason: 'Criticised by the opposition over the bill' },
+      { name: 'Indian National Congress', kind: 'party', tone: 'neutral', confidence: 0.7, reason: 'Makes the criticism' },
+      { name: 'Rahul Gandhi', kind: 'person', tone: 'Positive', confidence: 0.3 }] } });
+  const out = await processArticle(db, id, { llm, cfg });
+  assert.ok(out.flash || out.eventId);
+  const f = flashOf(db, id);
+  const T = f.payload.tones;
+  assert.equal(T.BJP.tone, 'negative');
+  assert.equal(T.INC.tone, 'neutral');
+  assert.equal(T["Rahul Gandhi"].tone, 'neutral', 'low confidence counts as neutral');
+  // Majority across reports; a positive/negative tie is neutral.
+  const m = mergeTones([{ enr: { tones: [{ name: 'AAP', kind: 'party', tone: 'positive' }] } }, { enr: { tones: [{ name: 'AAP', kind: 'party', tone: 'negative' }] } }]);
+  assert.equal(m.AAP.tone, 'neutral');
+  assert.equal(mergeTones([{ enr: {} }]), undefined);
+});

@@ -99,7 +99,20 @@ export function createWorker({ db, cfg = config, catalog, llm, fetchImpl, lookup
         reenrich++;
       }
     }
-    return { reenrichQueued: reenrich };
+    // Tone re-rating: stories from the last 9 days read before per-subject tones existed (or never read by the AI)
+    // get a full AI read, a few per run and only when no fresh stories are waiting, so new coverage always comes first.
+    let toneQueued = 0;
+    const perRun = Number(process.env.TONE_BACKFILL_PER_RUN ?? 10);
+    if (llm?.available && perRun > 0 && !db.get("SELECT 1 FROM job WHERE type = 'process_article' AND status IN ('queued', 'running') LIMIT 1")) {
+      for (const a of db.all(`SELECT a.id FROM raw_article a JOIN flash f ON f.event_id = a.event_id AND f.status = 'published'
+          WHERE a.enrich_status IN ('done', 'fallback') AND COALESCE(a.published_at, a.fetched_at) >= ?
+          AND (a.enrichment_json IS NULL OR a.enrichment_json NOT LIKE '%"tones"%')
+          ORDER BY COALESCE(a.published_at, a.fetched_at) DESC LIMIT ?`, iso(9 * 24), perRun)) {
+        enqueue(db, 'process_article', { articleId: a.id, reenrich: true }, { dedupeKey: `tones:${a.id}`, maxAttempts: 1 });
+        toneQueued++;
+      }
+    }
+    return { reenrichQueued: reenrich, toneQueued };
   }
 
   function heartbeat() {

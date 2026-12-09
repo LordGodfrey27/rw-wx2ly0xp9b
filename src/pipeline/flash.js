@@ -31,6 +31,29 @@ function majoritySentiment(sources) {
   return c.negative > c.positive && c.negative >= c.neutral ? 'negative' : c.positive > c.negative && c.positive >= c.neutral ? 'positive'
     : c.negative > c.positive ? 'negative' : c.positive > c.negative ? 'positive' : 'neutral';
 }
+/** Per-subject tone across a story's AI-read reports: majority per subject; low confidence counts as neutral; a positive/negative tie is neutral. */
+export function mergeTones(sources) {
+  const votes = new Map();
+  for (const s of sources) for (const t of Array.isArray(s.enr?.tones) ? s.enr.tones : []) {
+    if (!t || typeof t.name !== 'string' || t.name.trim().length < 2) continue;
+    const kind = ['party', 'person', 'ministry'].includes(t.kind) ? t.kind : undefined;
+    const name = kind === 'party' ? normParty(t.name) : t.name.trim();
+    const conf = Number(t.confidence);
+    let tone = ['positive', 'negative', 'neutral'].includes(String(t.tone).toLowerCase()) ? String(t.tone).toLowerCase() : 'neutral';
+    if (Number.isFinite(conf) && conf < 0.5) tone = 'neutral';
+    const v = votes.get(name) || { positive: 0, neutral: 0, negative: 0, kind, reasons: {} };
+    v[tone]++; v.kind ||= kind;
+    if (t.reason && !v.reasons[tone]) v.reasons[tone] = String(t.reason).slice(0, 160);
+    votes.set(name, v);
+  }
+  if (!votes.size) return undefined;
+  const out = {};
+  for (const [name, v] of [...votes].sort((a, b) => (b[1].positive + b[1].neutral + b[1].negative) - (a[1].positive + a[1].neutral + a[1].negative)).slice(0, 12)) {
+    const tone = v.positive > v.negative && v.positive >= v.neutral ? 'positive' : v.negative > v.positive && v.negative >= v.neutral ? 'negative' : 'neutral';
+    out[name] = { tone, ...(v.kind ? { kind: v.kind } : {}), ...(v.reasons[tone] ? { reason: v.reasons[tone] } : {}) };
+  }
+  return out;
+}
 const stable = (p) => JSON.stringify({ ...p, updated_at: undefined, revision: undefined, status: undefined });
 
 /** Most common Centre-coverage stance among reports that have one; ties lean to 'neutral'. */
@@ -198,6 +221,7 @@ export async function buildFlash(db, eventId, { llm = null, cfg = {}, reason = '
     urgency,
     sentiment: majoritySentiment(sources),
     ...(majorityStance(sources) ? { govt_stance: majorityStance(sources) } : {}),
+    ...(mergeTones(sources) ? { tones: mergeTones(sources) } : {}),
     ministries: unionCap(sources.map((s) => s.enr.ministries), 6),
     source_languages: [...new Set(sources.map((s) => s.language).filter(Boolean))].slice(0, 12),
     key_points: (synth?.key_points?.length ? synth.key_points : primary.enr.key_points || []).slice(0, 3).map((k) => truncate(String(k), 240)),

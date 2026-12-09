@@ -715,7 +715,191 @@
     return wrap;
   }
 
+  // ── Media Intelligence: one subject's press coverage against three comparators (from media/<day>.json) ──
+  const MI = { days: new Map(), index: null };
+  const MI_TYPES = [['all', 'All media'], ['national', 'National press'], ['regional', 'Regional & language press'], ['broadcast', 'TV & broadcast'], ['digital', 'Digital-native'], ['international', 'International outlets']];
+  const MI_TONE = [['p', 'Positive', '#257de0'], ['n', 'Neutral', '#b4bac2'], ['g', 'Negative', '#e5484d']];
+  const MI_DEFAULT = { subject: 'party:BJP', comps: ['party:INC', 'party:AAP', 'party:TMC'], range: 7, type: 'all', dark: false };
+  const miPrefs = (() => { try { return { ...MI_DEFAULT, ...JSON.parse(localStorage.getItem('rw-mi') || '{}') }; } catch { return { ...MI_DEFAULT }; } })();
+  const miSave = () => { try { localStorage.setItem('rw-mi', JSON.stringify(miPrefs)); } catch { /* storage unavailable */ } };
+  const miName = (spec) => spec.slice(spec.indexOf(':') + 1);
+  const miMatch = (r, spec) => {
+    const kind = spec.slice(0, spec.indexOf(':')), name = miName(spec);
+    if (kind === 'party') return r.p.includes(name);
+    if (kind === 'person') return r.e.includes(name) || r.h.toLowerCase().includes(name.toLowerCase());
+    return r.m.includes(name);
+  };
+  const dayList = (n, back = 0) => Array.from({ length: n }, (_, i) => istDate(new Date(Date.now() - (back + n - 1 - i) * 86400_000)));
+  async function miLoad(dates) {
+    if (!MI.index || Date.now() - MI.index.at > 120_000) {
+      const r = await fetch(`media/index.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!r.ok) throw new Error(`media HTTP ${r.status}`);
+      const j = await r.json(); MI.index = { at: Date.now(), days: j.days || {}, outlets: j.outlets || {} };
+    }
+    const today = istDate(new Date());
+    const want = dates.filter((d) => MI.index.days[d] !== undefined);
+    await Promise.all(want.filter((d) => !MI.days.has(d) || d >= today).map(async (d) => {
+      const r = await fetch(`media/${d}.json${d >= today ? `?t=${Date.now()}` : ''}`, d >= today ? { cache: 'no-store' } : {});
+      if (r.ok) MI.days.set(d, (await r.json()).stories || []);
+    }));
+  }
+  const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0);
+  const fmtN = (n) => new Intl.NumberFormat('en-IN').format(n);
+  const toneBar = (t, total) => h('span', { class: 'mi-tb', title: MI_TONE.map(([k, l]) => `${l} ${t[k] || 0}`).join(' · ') },
+    ...MI_TONE.map(([k, , c]) => (t[k] ? h('i', { style: `width:${(100 * t[k]) / total}%;background:${c}` }) : null)));
+
+  function miDailyChart(days, width) {
+    const W = width, H = 210, L = 34, R = 8, T = 24, B = 24, H2 = 92, gap = 18;
+    const n = days.length, band = (W - L - R) / n, bw = Math.max(4, Math.min(26, band * 0.6));
+    const m = niceMax(Math.max(1, ...days.map((d) => d.stories))), m2 = niceMax(Math.max(1, ...days.map((d) => d.reports)));
+    const y = (v) => H - B - ((H - T - B) * v) / m;
+    const y2 = (v) => H + gap + H2 - 18 - ((H2 - 26) * v) / m2;
+    const total = H + gap + H2;
+    const wrap = h('div', { class: 'chart' });
+    const svg = sv('svg', { viewBox: `0 0 ${W} ${total}`, width: W, height: total, role: 'img', 'aria-label': 'Stories per day, with outlet reports per day below' });
+    for (const v of [0, m / 2, m]) svg.append(sv('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), class: v ? 'grid' : 'axis' }), sv('text', { x: L - 6, y: y(v) + 4, class: 'tick', 'text-anchor': 'end' }, String(Math.round(v))));
+    for (const v of [0, m2]) svg.append(sv('line', { x1: L, x2: W - R, y1: y2(v), y2: y2(v), class: v ? 'grid' : 'axis' }), sv('text', { x: L - 6, y: y2(v) + 4, class: 'tick', 'text-anchor': 'end' }, String(Math.round(v))));
+    svg.append(sv('text', { x: L, y: 12, class: 'ann' }, 'Stories per day'), sv('text', { x: L, y: H + gap - 2, class: 'ann' }, 'Outlet reports per day (all outlets carrying those stories)'));
+    const every = Math.ceil(n / Math.max(2, Math.floor((W - L) / 64)));
+    const pts = [];
+    days.forEach((d, i) => {
+      const cx = L + i * band + band / 2;
+      if (d.stories) {
+        const top = y(d.stories), r = Math.min(4, bw / 2, H - B - top);
+        svg.append(sv('path', { d: `M${cx - bw / 2},${H - B}V${top + r}Q${cx - bw / 2},${top} ${cx - bw / 2 + r},${top}H${cx + bw / 2 - r}Q${cx + bw / 2},${top} ${cx + bw / 2},${top + r}V${H - B}Z`, class: d.spike ? 'mi-bar spike' : 'mi-bar' }));
+      }
+      if (d.spike) svg.append(sv('text', { x: cx, y: y(d.stories) - 5, class: 'mi-spk', 'text-anchor': 'middle' }, '▲'));
+      if (i % every === 0 || i === n - 1) svg.append(sv('text', { x: cx, y: H - 7, class: 'tick', 'text-anchor': 'middle' }, shortDate(d.date)));
+      pts.push([cx, y2(d.reports)]);
+    });
+    svg.append(sv('path', { d: pts.map(([a, b], i) => `${i ? 'L' : 'M'}${a.toFixed(1)},${b.toFixed(1)}`).join(''), class: 'mi-line' }));
+    for (const [a, b] of pts) svg.append(sv('circle', { cx: a, cy: b, r: n > 40 ? 1.5 : 3, class: 'mi-dot' }));
+    days.forEach((d, i) => {
+      const hit = sv('rect', { x: L + i * band, y: 0, width: band, height: total, fill: 'transparent', tabindex: '0' });
+      const show = (ev) => { const r = wrap.getBoundingClientRect(); showTip(wrap, ev.clientX ? ev.clientX - r.left : L + i * band, ev.clientY ? ev.clientY - r.top : 40,
+        [shortDate(d.date), `${d.stories} stories · ${d.reports} outlet reports`, d.top ? `Top: ${d.top.length > 70 ? `${d.top.slice(0, 68)}…` : d.top}` : null].filter(Boolean)); };
+      hit.addEventListener('mousemove', show); hit.addEventListener('focus', show); hit.addEventListener('mouseleave', () => hideTip(wrap)); hit.addEventListener('blur', () => hideTip(wrap));
+      svg.append(hit);
+    });
+    wrap.append(svg);
+    return wrap;
+  }
+
+  VIEW_LOADERS.media = async () => {
+    const box = document.getElementById('view'); if (!box) return;
+    const P = miPrefs, range = P.range;
+    const cur = dayList(range), prevDays = dayList(range, range);
+    if (!box.querySelector('.mi')) box.replaceChildren(analyticsSwitch(), h('p', { class: 'empty' }, 'Loading…'));
+    try { await miLoad([...prevDays, ...cur]); } catch { box.replaceChildren(analyticsSwitch(), h('p', { class: 'empty' }, 'Media Intelligence is published on the live site.')); return; }
+    const O = MI.index.outlets;
+    const typeOf = (o) => O[o]?.type || 'national';
+    const keep = (r) => { const o = P.type === 'all' ? r.o : r.o.filter((x) => typeOf(x) === P.type); return o.length ? { ...r, o } : null; };
+    const recs = (dates) => dates.flatMap((d) => (MI.days.get(d) || []).map(keep).filter(Boolean).map((r) => ({ ...r, day: d })));
+    const now = recs(cur), before = recs(prevDays);
+    const haveDays = cur.filter((d) => MI.days.has(d)), havePrev = prevDays.filter((d) => MI.days.has(d)).length;
+    const S = P.subject, sName = miName(S);
+    const mine = now.filter((r) => miMatch(r, S)), minePrev = before.filter((r) => miMatch(r, S));
+    const all4 = [S, ...P.comps];
+    const tone = (list) => { const t = { p: 0, n: 0, g: 0, u: 0 }; for (const r of list) t[r.s]++; return t; };
+    const sov = all4.map((spec) => { const list = now.filter((r) => miMatch(r, spec)); return { spec, n: list.length, t: tone(list) }; });
+    const sovTotal = sov.reduce((a, x) => a + x.n, 0);
+    const t = tone(mine), rated = t.p + t.n + t.g, net = rated ? Math.round(((t.p - t.g) / rated) * 100) : null;
+    const reports = mine.reduce((a, r) => a + r.o.length, 0), t1 = mine.reduce((a, r) => a + r.o.filter((o) => O[o]?.t1).length, 0);
+    const change = havePrev >= range && minePrev.length ? Math.round(((mine.length - minePrev.length) / minePrev.length) * 100) : null;
+    const aiShare = pct(now.filter((r) => r.a).length, now.length);
+
+    // Daily series with spike markers (a day well above the period's norm), each labelled with its most widely carried story.
+    const byDay = new Map(haveDays.map((d) => [d, []]));
+    for (const r of mine) byDay.get(r.day)?.push(r);
+    const series = haveDays.map((d) => { const l = byDay.get(d) || []; const top = [...l].sort((a, b) => b.o.length - a.o.length)[0]; return { date: d, stories: l.length, reports: l.reduce((a, r) => a + r.o.length, 0), top: top?.h }; });
+    const mean = series.reduce((a, d) => a + d.stories, 0) / Math.max(1, series.length);
+    const sd = Math.sqrt(series.reduce((a, d) => a + (d.stories - mean) ** 2, 0) / Math.max(1, series.length));
+    for (const d of series) d.spike = series.length >= 4 && d.stories >= 5 && d.stories > mean + 1.5 * sd;
+    if (series.length >= 4 && !series.some((d) => d.spike)) { const mx = series.reduce((a, d) => (d.stories > a.stories ? d : a), series[0]); if (mx.stories >= 5 && mx.stories > mean * 1.6) mx.spike = true; }
+
+    // Outlets, journalists and narratives within the subject's coverage.
+    const outletCount = {}, jour = {}, typeCount = {};
+    for (const r of mine) {
+      for (const o of r.o) { outletCount[o] = (outletCount[o] || 0) + 1; typeCount[typeOf(o)] = (typeCount[typeOf(o)] || 0) + 1; }
+      for (const [o, a] of r.j) { if (P.type !== 'all' && typeOf(o) !== P.type) continue; const k = `${a}|${o}`; (jour[k] ||= { a, o, n: 0, t: { p: 0, n: 0, g: 0, u: 0 } }).n++; jour[k].t[r.s]++; }
+    }
+    const tags = (list) => { const m = new Map(); for (const r of list) for (const [kind, vals] of [['person', r.e], ['ministry', r.m], ['state', r.st]]) for (const v of new Set(vals)) { if (v === sName) continue; const k = `${kind}|${v}`; m.set(k, (m.get(k) || 0) + 1); } return m; };
+    const tagNow = tags(mine), tagPrev = tags(minePrev);
+    const narratives = [...tagNow].map(([k, n]) => { const [kind, v] = k.split('|'); return { kind, v, n, d: n - (tagPrev.get(k) || 0) }; })
+      .filter((x) => x.n >= 2).sort((a, b) => b.n - a.n).slice(0, 14);
+    const topStories = [...mine].sort((a, b) => b.o.length - a.o.length || String(b.d).localeCompare(String(a.d))).slice(0, 5);
+
+    // Choices for subject and comparators: parties, people and ministries seen in the period.
+    const counts = (key) => { const m = {}; for (const r of now) for (const v of new Set(r[key])) m[v] = (m[v] || 0) + 1; return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+    const groups = [['Parties', 'party', counts('p').slice(0, 25)], ['People', 'person', counts('e').slice(0, 40)], ['Ministries', 'ministry', counts('m').slice(0, 30)]];
+    const pick = (value, onchange, label) => h('label', { class: 'mi-pick' }, h('span', {}, label), h('select', { onchange: (e) => onchange(e.target.value) },
+      ...groups.map(([g, kind, list]) => { const vals = list.map(([v]) => `${kind}:${v}`); if (value.startsWith(`${kind}:`) && !vals.includes(value)) vals.unshift(value);
+        return vals.length ? h('optgroup', { label: g }, ...vals.map((v) => h('option', { value: v, selected: v === value ? '' : null }, miName(v)))) : null; })));
+    const rerun = () => { miSave(); VIEW_LOADERS.media(); };
+    const width = Math.max(300, Math.min(1240, box.clientWidth || 700));
+    const kpi = (label, value, sub, extra) => h('div', { class: 'mi-kpi' }, h('div', { class: 'tl' }, label), h('div', { class: 'tv' }, value), sub ? h('div', { class: 'ts' }, sub) : null, extra || null);
+    const panel = (title, note, ...kids) => h('section', { class: 'mi-card' }, h('h3', {}, title), note ? h('p', { class: 'mi-note' }, note) : null, ...kids);
+    const nameCell = (o) => [O[o]?.n || o, O[o]?.t1 ? h('span', { class: 'mi-t1', title: 'Tier-1 outlet' }, 'T1') : null];
+    const maxType = Math.max(1, ...Object.values(typeCount));
+    const sevenOnly = range > 7 && haveDays.length < range;
+
+    box.replaceChildren(analyticsSwitch(), h('div', { class: `mi${P.dark ? ' mi-dark' : ''}` },
+      h('div', { class: 'mi-bar-top' },
+        pick(S, (v) => { P.subject = v; rerun(); }, 'Subject'),
+        ...P.comps.map((c, i) => pick(c, (v) => { P.comps[i] = v; rerun(); }, `Compare ${i + 1}`)),
+        h('div', { class: 'seg', role: 'group', 'aria-label': 'Period' }, ...[7, 30, 90].map((n) => h('button', { type: 'button', 'aria-pressed': String(range === n), onclick: () => { P.range = n; rerun(); } }, `${n}D`))),
+        h('label', { class: 'mi-pick' }, h('span', {}, 'Media type'), h('select', { onchange: (e) => { P.type = e.target.value; rerun(); } }, ...MI_TYPES.map(([v, l]) => h('option', { value: v, selected: v === P.type ? '' : null }, l)))),
+        h('button', { type: 'button', class: 'mi-theme', 'aria-pressed': String(!!P.dark), onclick: () => { P.dark = !P.dark; rerun(); } }, P.dark ? 'Light' : 'Dark')),
+      h('p', { class: 'mi-note' }, `${sName} · ${haveDays.length ? `${shortDate(haveDays[0])} – ${shortDate(haveDays[haveDays.length - 1])}` : 'no data'} · ${fmtN(now.length)} stories in the period, ${aiShare}% AI-read (tone and people tags come from the AI)`,
+        sevenOnly ? ` · history so far: ${haveDays.length} days` : ''),
+      h('div', { class: 'mi-kpis' },
+        kpi('Stories mentioning ' + sName, fmtN(mine.length), change === null ? `No full previous ${range}-day period yet` : `${change >= 0 ? '▲' : '▼'} ${Math.abs(change)}% vs previous ${range} days (${fmtN(minePrev.length)})`),
+        kpi('Outlet reports', fmtN(reports), `${pct(t1, reports)}% from Tier-1 outlets · ${mine.length ? (reports / mine.length).toFixed(1) : 0} outlets per story`),
+        kpi('Share of voice', `${pct(sov[0].n, sovTotal)}%`, `of ${fmtN(sovTotal)} mentions of ${all4.map(miName).join(', ')}`),
+        kpi('Net tone', net === null ? '—' : `${net > 0 ? '+' : ''}${net}`, rated ? `${pct(t.p, rated)}% positive · ${pct(t.n, rated)}% neutral · ${pct(t.g, rated)}% negative` : 'No rated stories', rated ? toneBar(t, rated) : null)),
+      panel('Coverage over time', 'Bars: stories mentioning the subject. ▲ marks an unusual spike; hover a day for its most widely carried story.',
+        series.length ? miDailyChart(series, width - 34) : h('p', { class: 'empty' }, 'No coverage in this period.'),
+        dataTable(['Date', 'Stories', 'Outlet reports', 'Most widely carried'], series.map((d) => [shortDate(d.date), d.stories, d.reports, d.top || '—']))),
+      h('div', { class: 'mi-cols2' },
+        panel('Share of voice and tone', 'Share of all mentions of the four; bar segments show each one\'s tone mix.',
+          h('div', { class: 'mi-sov' }, ...sov.map((x, i) => h('div', { class: 'mi-sov-row' },
+            h('span', { class: 'mi-sov-name' }, h('i', { class: 'sw', style: `background:${SERIES[i]}` }), miName(x.spec)),
+            h('span', { class: 'mi-sov-bar' }, h('span', { class: 'mi-sov-fill', style: `width:${sovTotal ? (100 * x.n) / sovTotal : 0}%` }, x.n ? toneBar(x.t, x.n) : null)),
+            h('span', { class: 'mi-sov-val' }, `${pct(x.n, sovTotal)}% · ${fmtN(x.n)}`)))),
+          legendEl(MI_TONE.map(([, l, c]) => [l, c]))),
+        panel('Media type mix', `Where ${sName}'s coverage ran, by outlet reports.`,
+          h('div', { class: 'mi-sov' }, ...MI_TYPES.slice(1).map(([k, l]) => h('div', { class: 'mi-sov-row' },
+            h('span', { class: 'mi-sov-name' }, l),
+            h('span', { class: 'mi-sov-bar' }, h('span', { class: 'mi-type-fill', style: `width:${(100 * (typeCount[k] || 0)) / maxType}%` })),
+            h('span', { class: 'mi-sov-val' }, `${pct(typeCount[k] || 0, reports)}% · ${fmtN(typeCount[k] || 0)}`)))))),
+      h('div', { class: 'mi-cols3' },
+        panel('Top publications', null, h('table', { class: 'rank' }, h('thead', {}, h('tr', {}, h('th', {}, 'Outlet'), h('th', { class: 'num' }, 'Stories'), h('th', { class: 'num' }, 'Share'))),
+          h('tbody', {}, ...Object.entries(outletCount).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([o, n]) => h('tr', {}, h('td', {}, ...nameCell(o)), h('td', { class: 'num' }, String(n)), h('td', { class: 'num' }, `${pct(n, mine.length)}%`)))))),
+        panel('Top journalists', 'Named bylines only (desks and agencies left out). Bar: tone mix of their stories.', Object.keys(jour).length ? h('table', { class: 'rank' }, h('thead', {}, h('tr', {}, h('th', {}, 'Journalist'), h('th', { class: 'num' }, 'Stories'), h('th', {}, 'Tone'))),
+          h('tbody', {}, ...Object.values(jour).sort((a, b) => b.n - a.n).slice(0, 8).map((x) => h('tr', {}, h('td', {}, x.a, h('div', { class: 'mi-sub' }, O[x.o]?.n || x.o)), h('td', { class: 'num' }, String(x.n)), h('td', {}, toneBar(x.t, x.n)))))) : h('p', { class: 'meta' }, 'No named bylines in this coverage.')),
+        panel('Rising narratives', `People, ministries and states most often in this coverage${havePrev >= range ? '; ▲ shows growth vs the previous period' : ''}. Tap to see the stories.`,
+          narratives.length ? h('div', { class: 'mi-pills' }, ...narratives.map((x) => h('button', { type: 'button', class: `mi-pill k-${x.kind}`, style: `--w:${Math.min(1, x.n / narratives[0].n)}`,
+            onclick: () => { state.filters.from = cur[0]; delete state.filters.to; setExplore(x.kind, x.v); } }, x.v, h('span', { class: 'n' }, String(x.n)), havePrev >= range && x.d > 0 ? h('span', { class: 'up' }, `▲${x.d}`) : null))) : h('p', { class: 'meta' }, 'Not enough tagged coverage yet.'))),
+      panel('Top coverage', 'The five stories about the subject carried by the most outlets.',
+        h('div', { class: 'mi-feed' }, ...topStories.map((r) => { const j = r.j[0]; const tn = MI_TONE.find(([k]) => k === r.s);
+          return h('article', { class: 'mi-story' },
+            h('div', { class: 'mi-story-h' }, h('a', { href: `/flash/${encodeURIComponent(r.k)}` }, r.h)),
+            h('div', { class: 'meta' }, h('span', {}, `${O[r.o[0]]?.n || r.o[0]}${r.o.length > 1 ? ` +${r.o.length - 1}` : ''}`), j ? h('span', {}, `By ${j[1]}`) : null, h('span', {}, shortDate(r.day)),
+              h('span', {}, `${r.o.length} outlet${r.o.length > 1 ? 's' : ''}`), h('span', { class: `mi-badge t-${r.s}` }, tn ? tn[1] : 'Not rated')),
+            h('details', { class: 'mi-snip' }, h('summary', {}, 'View snippet'), h('p', {}, r.sm || 'No AI summary for this story yet; open it for the original report.')));
+        }))),
+    ));
+  };
+  // Analytics opens on Media Intelligence; the original coverage tables are one click away.
+  const analyticsSwitch = () => h('div', { class: 'seg mi-switch', role: 'group', 'aria-label': 'Analytics view' },
+    ...[['media', 'Media Intelligence'], ['tables', 'Coverage tables']].map(([k, l]) => h('button', { type: 'button', 'aria-pressed': String((state.analytics || 'media') === k), onclick: () => { state.analytics = k; VIEW_LOADERS.trends(); } }, l)));
   VIEW_LOADERS.trends = async () => {
+    if ((state.analytics || 'media') === 'media') return VIEW_LOADERS.media();
+    await loadTables();
+    const box = document.getElementById('view');
+    if (box && !box.querySelector('.mi-switch')) box.prepend(analyticsSwitch());
+  };
+  const loadTables = async () => {
     const box = document.getElementById('view'); if (!box) return;
     box.replaceChildren(h('p', { class: 'empty' }, 'Loading…'));
     let all;

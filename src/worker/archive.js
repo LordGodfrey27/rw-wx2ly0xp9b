@@ -3,7 +3,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { logger } from '../lib/logger.js';
-import { siteUrlFromEnv } from '../lib/env.js';
+import { siteUrlFromEnv, config } from '../lib/env.js';
+import { writeMedia } from './media.js';
 import { normParty } from '../lib/parties.js';
 export { normParty };
 
@@ -63,6 +64,7 @@ export async function writeArchive(db, siteDir, { seedUrl = siteUrlFromEnv(), da
   const sorted = Object.fromEntries(Object.entries(index).sort(([a], [b]) => (a < b ? 1 : -1)));
   fs.writeFileSync(path.join(dir, 'index.json'), JSON.stringify({ generated_at: new Date().toISOString(), keep_days: days, oldest, days: sorted }));
   writeTrends(siteDir);
+  try { writeMedia(siteDir, config.root); } catch (e) { logger.warn('media files skipped', { error: e.message }); }
   return { days: Object.keys(sorted).length, stories: Object.values(sorted).reduce((a, b) => a + b, 0), seeded };
 }
 

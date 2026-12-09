@@ -111,7 +111,18 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     db.run("INSERT INTO meta(k, v) VALUES ('requeue_intl_v1', ?)", new Date().toISOString());
   }
   worker.maintenance();
-  await worker.drain(started + budgetMs + 60_000); // any re-enrichment queued by maintenance
+  await worker.drain(started + budgetMs + 60_000);
+  // International News health: what happened to foreign-media reports about India over the last 9 days.
+  if (process.env.GITHUB_ACTIONS) {
+    const since = new Date(Date.now() - 9 * 86400_000).toISOString();
+    const rows = db.all(`SELECT a.enrich_status s, COUNT(*) n, SUM(CASE WHEN a.relevance >= 0.5 AND a.relevance < 0.7 THEN 1 ELSE 0 END) near FROM raw_article a JOIN feed_source f ON f.id = a.feed_id
+      WHERE f.scope = 'international' AND COALESCE(a.published_at, a.fetched_at) >= ? GROUP BY a.enrich_status`, since);
+    const ex = db.all(`SELECT a.title t, a.relevance r FROM raw_article a JOIN feed_source f ON f.id = a.feed_id
+      WHERE f.scope = 'international' AND a.enrich_status = 'irrelevant' AND a.enrichment_json IS NOT NULL AND COALESCE(a.published_at, a.fetched_at) >= ?
+      ORDER BY a.relevance DESC LIMIT 6`, since);
+    const live = db.get(`SELECT COUNT(*) n FROM flash fl JOIN news_event e ON e.id = fl.event_id WHERE e.scope = 'international' AND fl.status = 'published' AND fl.sort_at >= ?`, since).n;
+    console.log(`::notice title=International News::published=${live} | articles ${rows.map((r) => `${r.s}=${r.n}${r.near ? ` (near-miss ${r.near})` : ''}`).join(' ')} | top AI-rejected: ${ex.map((e) => `${String(e.t).slice(0, 70)} [${Number(e.r).toFixed(2)}]`).join(' ; ')}`);
+  } // any re-enrichment queued by maintenance
   const outOfScope = sweepOutOfScope(db);
   const lateMerged = await mergeLateDuplicates(db, llm);
   // Backfill: give a few recent headline-only stories an AI summary each pass (keeps within free-tier quotas).

@@ -88,7 +88,7 @@ export function createWorker({ db, cfg = config, catalog, llm, fetchImpl, lookup
     // Feeds switched off after a run of failures get one retry every 6 hours if they worked within the last 14 days:
     // most such failures (a broken page, a temporary block) clear on their own. A further failure switches them off again.
     const revived = db.run(`UPDATE feed_source SET disabled_reason = NULL, verification_state = 'retrying', consecutive_failures = 2, next_poll_at = ?, updated_at = ?
-      WHERE disabled_reason LIKE 'Auto-disabled%' AND catalog_enabled = 1 AND last_success_at >= ? AND updated_at <= ?`,
+      WHERE disabled_reason LIKE 'Auto-disabled%' AND catalog_enabled = 1 AND last_success_at >= ? AND COALESCE(last_polled_at, '') <= ?`,
       new Date().toISOString(), new Date().toISOString(), iso(14 * 24), iso(6)).changes;
     if (revived) logger.info('feeds retried after auto-disable', { revived });
     // Re-enrich recent fallback items once the LLM is available again

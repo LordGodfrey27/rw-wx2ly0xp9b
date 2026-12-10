@@ -1,0 +1,7 @@
+[
+ {"id": "theprint-politics", "name": "ThePrint — Politics", "url": "https://theprint.in/category/politics/feed/", "language": "en", "beat": "politics", "source_type": "publisher_rss"},
+ {"id": "theprint-home", "name": "ThePrint — home feed", "url": "https://theprint.in/feed/", "language": "en", "beat": "politics", "source_type": "publisher_rss"},
+ {"id": "khaleejtimes", "name": "Khaleej Times", "url": "https://www.khaleejtimes.com/stories.rss", "language": "en", "beat": "international_coverage", "source_type": "publisher_rss"},
+ {"id": "khaleejtimes-world", "name": "Khaleej Times — World", "url": "https://www.khaleejtimes.com/stories.rss?section=world", "language": "en", "beat": "international_coverage", "source_type": "publisher_rss"},
+ {"id": "khaleejtimes-asia", "name": "Khaleej Times — Asia", "url": "https://www.khaleejtimes.com/stories.rss?section=world/asia", "language": "en", "beat": "international_coverage", "source_type": "publisher_rss"}
+]

@@ -1,17 +1,12 @@
 {
  "summary": {
-  "at": "2026-12-10T06:40:04.846Z",
+  "at": "2026-12-10T06:46:15.740Z",
   "liveWireHeadlinesCompared": 2200,
   "ourOutletDomains": 94,
-  "uniqueStoriesNotOnLiveWire": 1,
+  "uniqueStoriesNotOnLiveWire": 0,
   "uniqueLikelyPolitical": 0,
-  "newOutlets": 1,
-  "topNewOutlets": [
-   [
-    "dainiktribuneonline.com",
-    1
-   ]
-  ]
+  "newOutlets": 0,
+  "topNewOutlets": []
  },
  "results": [
   {
@@ -21,34 +16,10 @@
    "error": "HTTP 429"
   },
   {
-   "id": "gdelt-in-themes",
-   "kind": "gdelt",
-   "robots": "allow",
-   "error": "HTTP 429"
-  },
-  {
-   "id": "gdelt-in-hindi",
-   "kind": "gdelt",
-   "robots": "allow",
-   "http": 200,
-   "languages": {
-    "Hindi": 1
-   },
-   "items": 1,
-   "last24h": 1,
-   "political": 0,
-   "notOnLiveWire": 1,
-   "notOnLiveWirePolitical": 0,
-   "newOutlets": 1,
-   "sample": [
-    "अब महिलाएं सिर्फ कानून मानेंगी नहीं , कानून बनाएंगी भी ... परिसीमन के बाद 50 % बढ़ेंगी लोक — dainiktribuneonline.com"
-   ]
-  },
-  {
    "id": "gdelt-foreign-india",
    "kind": "gdelt",
    "robots": "allow",
-   "error": "HTTP 429"
+   "error": "Network error UND_ERR_CONNECT_TIMEOUT"
   }
  ]
 }

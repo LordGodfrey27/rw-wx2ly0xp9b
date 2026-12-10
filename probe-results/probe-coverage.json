@@ -1,0 +1,181 @@
+{
+ "summary": {
+  "at": "2026-12-10T06:33:28.395Z",
+  "liveWireHeadlinesCompared": 2184,
+  "ourOutletDomains": 94,
+  "uniqueStoriesNotOnLiveWire": 0,
+  "uniqueLikelyPolitical": 0,
+  "newOutlets": 0,
+  "topNewOutlets": []
+ },
+ "results": [
+  {
+   "id": "gn-in-top",
+   "kind": "google_news",
+   "robots": "DISALLOW",
+   "error": "robots.txt on news.google.com disallows /rss for this crawler"
+  },
+  {
+   "id": "gn-in-nation-en",
+   "kind": "google_news",
+   "robots": "DISALLOW",
+   "error": "robots.txt on news.google.com disallows /rss/headlines/section/topic/NATION for this crawler"
+  },
+  {
+   "id": "gn-in-nation-hi",
+   "kind": "google_news",
+   "robots": "DISALLOW",
+   "error": "robots.txt on news.google.com disallows /rss/headlines/section/topic/NATION for this crawler"
+  },
+  {
+   "id": "gn-in-nation-bn",
+   "kind": "google_news",
+   "robots": "DISALLOW",
+   "error": "robots.txt on news.google.com disallows /rss/headlines/section/topic/NATION for this crawler"
+  },
+  {
+   "id": "gn-in-nation-mr",
+   "kind": "google_news",
+   "robots": "DISALLOW",
+   "error": "robots.txt on news.google.com disallows /rss/headlines/section/topic/NATION for this crawler"
+  },
+  {
+   "id": "gn-in-nation-ta",
+   "kind": "google_news",
+   "robots": "DISALLOW",
+   "error": "robots.txt on news.google.com disallows /rss/headlines/section/topic/NATION for this crawler"
+  },
+  {
+   "id": "gn-in-nation-te",
+   "kind": "google_news",
+   "robots": "DISALLOW",
+   "error": "robots.txt on news.google.com disallows /rss/headlines/section/topic/NATION for this crawler"
+  },
+  {
+   "id": "gn-in-nation-ml",
+   "kind": "google_news",
+   "robots": "DISALLOW",
+   "error": "robots.txt on news.google.com disallows /rss/headlines/section/topic/NATION for this crawler"
+  },
+  {
+   "id": "gn-q-parties",
+   "kind": "google_news",
+   "robots": "DISALLOW",
+   "error": "robots.txt on news.google.com disallows /rss/search for this crawler"
+  },
+  {
+   "id": "gn-q-govt",
+   "kind": "google_news",
+   "robots": "DISALLOW",
+   "error": "robots.txt on news.google.com disallows /rss/search for this crawler"
+  },
+  {
+   "id": "gn-q-hi",
+   "kind": "google_news",
+   "robots": "DISALLOW",
+   "error": "robots.txt on news.google.com disallows /rss/search for this crawler"
+  },
+  {
+   "id": "gn-site-indianexpress",
+   "kind": "google_news",
+   "robots": "DISALLOW",
+   "error": "robots.txt on news.google.com disallows /rss/search for this crawler"
+  },
+  {
+   "id": "gn-site-ndtv",
+   "kind": "google_news",
+   "robots": "DISALLOW",
+   "error": "robots.txt on news.google.com disallows /rss/search for this crawler"
+  },
+  {
+   "id": "gn-site-zeenews",
+   "kind": "google_news",
+   "robots": "DISALLOW",
+   "error": "robots.txt on news.google.com disallows /rss/search for this crawler"
+  },
+  {
+   "id": "gn-site-republicworld",
+   "kind": "google_news",
+   "robots": "DISALLOW",
+   "error": "robots.txt on news.google.com disallows /rss/search for this crawler"
+  },
+  {
+   "id": "gn-site-firstpost",
+   "kind": "google_news",
+   "robots": "DISALLOW",
+   "error": "robots.txt on news.google.com disallows /rss/search for this crawler"
+  },
+  {
+   "id": "gn-site-outlookindia",
+   "kind": "google_news",
+   "robots": "DISALLOW",
+   "error": "robots.txt on news.google.com disallows /rss/search for this crawler"
+  },
+  {
+   "id": "gn-site-lokmat",
+   "kind": "google_news",
+   "robots": "DISALLOW",
+   "error": "robots.txt on news.google.com disallows /rss/search for this crawler"
+  },
+  {
+   "id": "gn-site-loksatta",
+   "kind": "google_news",
+   "robots": "DISALLOW",
+   "error": "robots.txt on news.google.com disallows /rss/search for this crawler"
+  },
+  {
+   "id": "gn-site-eenadu",
+   "kind": "google_news",
+   "robots": "DISALLOW",
+   "error": "robots.txt on news.google.com disallows /rss/search for this crawler"
+  },
+  {
+   "id": "gn-site-sakshi",
+   "kind": "google_news",
+   "robots": "DISALLOW",
+   "error": "robots.txt on news.google.com disallows /rss/search for this crawler"
+  },
+  {
+   "id": "gn-site-anandabazar",
+   "kind": "google_news",
+   "robots": "DISALLOW",
+   "error": "robots.txt on news.google.com disallows /rss/search for this crawler"
+  },
+  {
+   "id": "gn-site-navbharattimes",
+   "kind": "google_news",
+   "robots": "DISALLOW",
+   "error": "robots.txt on news.google.com disallows /rss/search for this crawler"
+  },
+  {
+   "id": "gn-foreign-us",
+   "kind": "google_news",
+   "robots": "DISALLOW",
+   "error": "robots.txt on news.google.com disallows /rss/search for this crawler"
+  },
+  {
+   "id": "gn-foreign-gb",
+   "kind": "google_news",
+   "robots": "DISALLOW",
+   "error": "robots.txt on news.google.com disallows /rss/search for this crawler"
+  },
+  {
+   "id": "gdelt-in-politics",
+   "kind": "gdelt",
+   "robots": "unreachable",
+   "error": "robots.txt unreachable (5xx/network); RFC 9309 says assume disallow"
+  },
+  {
+   "id": "gdelt-in-themes",
+   "kind": "gdelt",
+   "robots": "unreachable",
+   "error": "robots.txt unreachable (5xx/network); RFC 9309 says assume disallow"
+  },
+  {
+   "id": "gdelt-foreign-india",
+   "kind": "gdelt",
+   "robots": "unreachable",
+   "error": "robots.txt unreachable (5xx/network); RFC 9309 says assume disallow"
+  }
+ ]
+}

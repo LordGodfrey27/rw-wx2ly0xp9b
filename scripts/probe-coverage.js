@@ -44,11 +44,15 @@ for (const c of list) {
     const rob = await checkRobots(c.url, { userAgent: config.feedUserAgent, fetchText: (u) => fetchFeed(u, { ...opts, timeoutMs: 60000, maxAttempts: 3, maxBytes: 512 * 1024 }) });
     r.robots = rob.allowed ? 'allow' : rob.transient ? 'unreachable' : 'DISALLOW';
     if (!rob.allowed) throw new Error(rob.reason || 'robots');
-    if (c.kind === 'gdelt') await sleep(6000); // GDELT asks for about one request every 5 seconds
+    if (c.kind === 'gdelt') await sleep(12000); // GDELT asks for about one request every 5 seconds
     const res = await fetchFeed(c.url, opts);
     r.http = res.status;
-    const items = parseFeed(res.body).items;
+    // GDELT JSON (ArtList) returns up to 250 articles; its RSS output is capped much lower.
+    const items = /format=json/i.test(c.url)
+      ? (JSON.parse(res.body).articles || []).map((a) => ({ title: a.title, link: a.url, rawDate: a.seendate?.replace(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$/, '$1-$2-$3T$4:$5:$6Z'), lang: a.language }))
+      : parseFeed(res.body).items;
     const now = Date.now();
+    r.languages = {}; for (const i of items) if (i.lang) r.languages[i.lang] = (r.languages[i.lang] || 0) + 1;
     const recent = items.map((i) => {
       const domain = (() => { try { return new URL(i.sourceUrl || i.link).hostname.replace(/^www\./, ''); } catch { return null; } })();
       let title = i.title || '';

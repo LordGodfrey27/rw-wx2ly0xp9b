@@ -3,18 +3,24 @@
   "id": "gdelt-in-politics",
   "kind": "gdelt",
   "language": "en",
-  "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=sourcecountry%3AIN%20(BJP%20OR%20Congress%20OR%20minister%20OR%20election%20OR%20parliament%20OR%20%22chief%20minister%22%20OR%20%22Lok%20Sabha%22)&mode=ArtList&maxrecords=250&timespan=1d&sort=DateDesc&format=RSS"
+  "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=sourcecountry%3AIN%20%28BJP%20OR%20Congress%20OR%20minister%20OR%20election%20OR%20parliament%20OR%20%22chief%20minister%22%20OR%20%22Lok%20Sabha%22%29&mode=ArtList&maxrecords=250&timespan=1d&sort=DateDesc&format=json"
  },
  {
   "id": "gdelt-in-themes",
   "kind": "gdelt",
   "language": "en",
-  "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=sourcecountry%3AIN%20(theme%3AELECTION%20OR%20theme%3ALEGISLATION%20OR%20theme%3AGENERAL_GOVERNMENT%20OR%20theme%3ALEADER)&mode=ArtList&maxrecords=250&timespan=1d&sort=DateDesc&format=RSS"
+  "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=sourcecountry%3AIN%20%28theme%3AELECTION%20OR%20theme%3ALEGISLATION%20OR%20theme%3AGENERAL_GOVERNMENT%20OR%20theme%3ALEADER%29&mode=ArtList&maxrecords=250&timespan=1d&sort=DateDesc&format=json"
+ },
+ {
+  "id": "gdelt-in-hindi",
+  "kind": "gdelt",
+  "language": "en",
+  "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=sourcecountry%3AIN%20sourcelang%3Ahindi%20%28BJP%20OR%20Congress%20OR%20minister%20OR%20election%29&mode=ArtList&maxrecords=250&timespan=1d&sort=DateDesc&format=json"
  },
  {
   "id": "gdelt-foreign-india",
   "kind": "gdelt",
   "language": "en",
-  "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=(Modi%20OR%20%22New%20Delhi%22%20OR%20BJP)%20-sourcecountry%3AIN%20sourcelang%3Aenglish&mode=ArtList&maxrecords=250&timespan=1d&sort=DateDesc&format=RSS"
+  "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=%28Modi%20OR%20%22New%20Delhi%22%20OR%20BJP%29%20-sourcecountry%3AIN%20sourcelang%3Aenglish&mode=ArtList&maxrecords=250&timespan=1d&sort=DateDesc&format=json"
  }
 ]

@@ -1,26 +1,14 @@
 {
  "summary": {
-  "at": "2026-12-10T06:36:48.758Z",
-  "liveWireHeadlinesCompared": 2184,
+  "at": "2026-12-10T06:40:04.846Z",
+  "liveWireHeadlinesCompared": 2200,
   "ourOutletDomains": 94,
-  "uniqueStoriesNotOnLiveWire": 9,
-  "uniqueLikelyPolitical": 3,
-  "newOutlets": 4,
+  "uniqueStoriesNotOnLiveWire": 1,
+  "uniqueLikelyPolitical": 0,
+  "newOutlets": 1,
   "topNewOutlets": [
    [
     "dainiktribuneonline.com",
-    5
-   ],
-   [
-    "udayavani.com",
-    4
-   ],
-   [
-    "prokerala.com",
-    2
-   ],
-   [
-    "patrika.com",
     1
    ]
   ]
@@ -30,36 +18,30 @@
    "id": "gdelt-in-politics",
    "kind": "gdelt",
    "robots": "allow",
-   "http": 200,
-   "items": 10,
-   "last24h": 10,
-   "political": 5,
-   "notOnLiveWire": 8,
-   "notOnLiveWirePolitical": 3,
-   "newOutlets": 3,
-   "sample": [
-    "Delhi Assembly holds workshop for MLAs on public finance management — thehindu.com",
-    "Israel Eisenkot names Liberman , centrist Lapid as Ministers — thehindu.com",
-    "अब महिलाएं सिर्फ कानून मानेंगी नहीं , कानून बनाएंगी भी ... परिसीमन के बाद 50 % बढ़ेंगी लोक — dainiktribuneonline.com",
-    "Israel Eisenkot secures coalition deal with ultra - Orthodox party ahead of confidence vot — prokerala.com"
-   ]
+   "error": "HTTP 429"
   },
   {
    "id": "gdelt-in-themes",
    "kind": "gdelt",
    "robots": "allow",
+   "error": "HTTP 429"
+  },
+  {
+   "id": "gdelt-in-hindi",
+   "kind": "gdelt",
+   "robots": "allow",
    "http": 200,
-   "items": 14,
-   "last24h": 14,
-   "political": 5,
-   "notOnLiveWire": 9,
-   "notOnLiveWirePolitical": 3,
-   "newOutlets": 4,
+   "languages": {
+    "Hindi": 1
+   },
+   "items": 1,
+   "last24h": 1,
+   "political": 0,
+   "notOnLiveWire": 1,
+   "notOnLiveWirePolitical": 0,
+   "newOutlets": 1,
    "sample": [
-    "Delhi Assembly holds workshop for MLAs on public finance management — thehindu.com",
-    "Israel Eisenkot names Liberman , centrist Lapid as Ministers — thehindu.com",
-    "अब महिलाएं सिर्फ कानून मानेंगी नहीं , कानून बनाएंगी भी ... परिसीमन के बाद 50 % बढ़ेंगी लोक — dainiktribuneonline.com",
-    "Israel Eisenkot secures coalition deal with ultra - Orthodox party ahead of confidence vot — prokerala.com"
+    "अब महिलाएं सिर्फ कानून मानेंगी नहीं , कानून बनाएंगी भी ... परिसीमन के बाद 50 % बढ़ेंगी लोक — dainiktribuneonline.com"
    ]
   },
   {

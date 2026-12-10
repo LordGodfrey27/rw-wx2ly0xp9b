@@ -44,8 +44,9 @@ for (const c of list) {
     const rob = await checkRobots(c.url, { userAgent: config.feedUserAgent, fetchText: (u) => fetchFeed(u, { ...opts, timeoutMs: 60000, maxAttempts: 3, maxBytes: 512 * 1024 }) });
     r.robots = rob.allowed ? 'allow' : rob.transient ? 'unreachable' : 'DISALLOW';
     if (!rob.allowed) throw new Error(rob.reason || 'robots');
-    if (c.kind === 'gdelt') await sleep(12000); // GDELT asks for about one request every 5 seconds
-    const res = await fetchFeed(c.url, opts);
+    if (c.kind === 'gdelt') await sleep(45000); // shared cloud addresses get rate-limited: go slowly // GDELT asks for about one request every 5 seconds
+    let res;
+    for (let k = 0; k < 3; k++) { try { res = await fetchFeed(c.url, opts); break; } catch (e) { if (!/429/.test(e.message) || k === 2) throw e; await sleep(60000); } }
     r.http = res.status;
     // GDELT JSON (ArtList) returns up to 250 articles; its RSS output is capped much lower.
     const items = /format=json/i.test(c.url)

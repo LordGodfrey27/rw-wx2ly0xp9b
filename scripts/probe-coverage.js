@@ -41,7 +41,7 @@ let uniqueMissing = 0, uniqueMissingPolitical = 0;
 for (const c of list) {
   const r = { id: c.id, kind: c.kind };
   try {
-    const rob = await checkRobots(c.url, { userAgent: config.feedUserAgent, fetchText: (u) => fetchFeed(u, { ...opts, maxAttempts: 1, maxBytes: 512 * 1024 }) });
+    const rob = await checkRobots(c.url, { userAgent: config.feedUserAgent, fetchText: (u) => fetchFeed(u, { ...opts, timeoutMs: 60000, maxAttempts: 3, maxBytes: 512 * 1024 }) });
     r.robots = rob.allowed ? 'allow' : rob.transient ? 'unreachable' : 'DISALLOW';
     if (!rob.allowed) throw new Error(rob.reason || 'robots');
     if (c.kind === 'gdelt') await sleep(6000); // GDELT asks for about one request every 5 seconds

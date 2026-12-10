@@ -1,0 +1,21 @@
+name: coverage-probe
+# Test-only: measures what Google News feeds and GDELT queries would add. Changes nothing on the live site.
+on:
+  push:
+    branches: [coverage-probe]
+    paths: [.github/workflows/coverage-probe.yml, scripts/probe-coverage.js, config/candidate-aggregators.json]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: coverage-probe }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node --disable-warning=ExperimentalWarning scripts/probe-coverage.js config/candidate-aggregators.json
+      - run: |
+          mkdir -p probe-results && mv probe-coverage.json probe-results/
+          git config user.name probe-bot; git config user.email probe-bot@users.noreply.github.com
+          git add probe-results; git commit -qm "Coverage probe results $(date -u +%FT%TZ)" && git push -q origin HEAD:coverage-probe

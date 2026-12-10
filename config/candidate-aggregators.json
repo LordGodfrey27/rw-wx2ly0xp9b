@@ -1,0 +1,170 @@
+[
+ {
+  "id": "gn-in-top",
+  "kind": "google_news",
+  "language": "en",
+  "url": "https://news.google.com/rss?hl=en-IN&gl=IN&ceid=IN:en"
+ },
+ {
+  "id": "gn-in-nation-en",
+  "kind": "google_news",
+  "language": "en",
+  "url": "https://news.google.com/rss/headlines/section/topic/NATION?hl=en-IN&gl=IN&ceid=IN:en"
+ },
+ {
+  "id": "gn-in-nation-hi",
+  "kind": "google_news",
+  "language": "hi",
+  "url": "https://news.google.com/rss/headlines/section/topic/NATION?hl=hi&gl=IN&ceid=IN:hi"
+ },
+ {
+  "id": "gn-in-nation-bn",
+  "kind": "google_news",
+  "language": "bn",
+  "url": "https://news.google.com/rss/headlines/section/topic/NATION?hl=bn&gl=IN&ceid=IN:bn"
+ },
+ {
+  "id": "gn-in-nation-mr",
+  "kind": "google_news",
+  "language": "mr",
+  "url": "https://news.google.com/rss/headlines/section/topic/NATION?hl=mr&gl=IN&ceid=IN:mr"
+ },
+ {
+  "id": "gn-in-nation-ta",
+  "kind": "google_news",
+  "language": "ta",
+  "url": "https://news.google.com/rss/headlines/section/topic/NATION?hl=ta&gl=IN&ceid=IN:ta"
+ },
+ {
+  "id": "gn-in-nation-te",
+  "kind": "google_news",
+  "language": "te",
+  "url": "https://news.google.com/rss/headlines/section/topic/NATION?hl=te&gl=IN&ceid=IN:te"
+ },
+ {
+  "id": "gn-in-nation-ml",
+  "kind": "google_news",
+  "language": "ml",
+  "url": "https://news.google.com/rss/headlines/section/topic/NATION?hl=ml&gl=IN&ceid=IN:ml"
+ },
+ {
+  "id": "gn-q-parties",
+  "kind": "google_news",
+  "language": "en",
+  "url": "https://news.google.com/rss/search?q=(BJP%20OR%20Congress%20OR%20AAP%20OR%20TMC%20OR%20DMK%20OR%20%22Samajwadi%20Party%22)%20when%3A1d&hl=en-IN&gl=IN&ceid=IN:en"
+ },
+ {
+  "id": "gn-q-govt",
+  "kind": "google_news",
+  "language": "en",
+  "url": "https://news.google.com/rss/search?q=(%22Union%20minister%22%20OR%20%22chief%20minister%22%20OR%20%22Lok%20Sabha%22%20OR%20%22Rajya%20Sabha%22%20OR%20Parliament%20OR%20%22Election%20Commission%22)%20when%3A1d&hl=en-IN&gl=IN&ceid=IN:en"
+ },
+ {
+  "id": "gn-q-hi",
+  "kind": "google_news",
+  "language": "hi",
+  "url": "https://news.google.com/rss/search?q=(%E0%A4%AD%E0%A4%BE%E0%A4%9C%E0%A4%AA%E0%A4%BE%20OR%20%E0%A4%95%E0%A4%BE%E0%A4%82%E0%A4%97%E0%A5%8D%E0%A4%B0%E0%A5%87%E0%A4%B8%20OR%20%E0%A4%AE%E0%A5%81%E0%A4%96%E0%A5%8D%E0%A4%AF%E0%A4%AE%E0%A4%82%E0%A4%A4%E0%A5%8D%E0%A4%B0%E0%A5%80%20OR%20%E0%A4%AE%E0%A4%82%E0%A4%A4%E0%A5%8D%E0%A4%B0%E0%A5%80%20OR%20%E0%A4%B5%E0%A4%BF%E0%A4%A7%E0%A4%BE%E0%A4%A8%E0%A4%B8%E0%A4%AD%E0%A4%BE)%20when%3A1d&hl=hi&gl=IN&ceid=IN:hi"
+ },
+ {
+  "id": "gn-site-indianexpress",
+  "kind": "google_news",
+  "language": "en",
+  "url": "https://news.google.com/rss/search?q=site%3Aindianexpress.com%20when%3A1d&hl=en-IN&gl=IN&ceid=IN:en"
+ },
+ {
+  "id": "gn-site-ndtv",
+  "kind": "google_news",
+  "language": "en",
+  "url": "https://news.google.com/rss/search?q=site%3Andtv.com%20when%3A1d&hl=en-IN&gl=IN&ceid=IN:en"
+ },
+ {
+  "id": "gn-site-zeenews",
+  "kind": "google_news",
+  "language": "en",
+  "url": "https://news.google.com/rss/search?q=site%3Azeenews.india.com%20when%3A1d&hl=en-IN&gl=IN&ceid=IN:en"
+ },
+ {
+  "id": "gn-site-republicworld",
+  "kind": "google_news",
+  "language": "en",
+  "url": "https://news.google.com/rss/search?q=site%3Arepublicworld.com%20when%3A1d&hl=en-IN&gl=IN&ceid=IN:en"
+ },
+ {
+  "id": "gn-site-firstpost",
+  "kind": "google_news",
+  "language": "en",
+  "url": "https://news.google.com/rss/search?q=site%3Afirstpost.com%20when%3A1d&hl=en-IN&gl=IN&ceid=IN:en"
+ },
+ {
+  "id": "gn-site-outlookindia",
+  "kind": "google_news",
+  "language": "en",
+  "url": "https://news.google.com/rss/search?q=site%3Aoutlookindia.com%20when%3A1d&hl=en-IN&gl=IN&ceid=IN:en"
+ },
+ {
+  "id": "gn-site-lokmat",
+  "kind": "google_news",
+  "language": "en",
+  "url": "https://news.google.com/rss/search?q=site%3Alokmat.com%20when%3A1d&hl=en-IN&gl=IN&ceid=IN:en"
+ },
+ {
+  "id": "gn-site-loksatta",
+  "kind": "google_news",
+  "language": "en",
+  "url": "https://news.google.com/rss/search?q=site%3Aloksatta.com%20when%3A1d&hl=en-IN&gl=IN&ceid=IN:en"
+ },
+ {
+  "id": "gn-site-eenadu",
+  "kind": "google_news",
+  "language": "en",
+  "url": "https://news.google.com/rss/search?q=site%3Aeenadu.net%20when%3A1d&hl=en-IN&gl=IN&ceid=IN:en"
+ },
+ {
+  "id": "gn-site-sakshi",
+  "kind": "google_news",
+  "language": "en",
+  "url": "https://news.google.com/rss/search?q=site%3Asakshi.com%20when%3A1d&hl=en-IN&gl=IN&ceid=IN:en"
+ },
+ {
+  "id": "gn-site-anandabazar",
+  "kind": "google_news",
+  "language": "en",
+  "url": "https://news.google.com/rss/search?q=site%3Aanandabazar.com%20when%3A1d&hl=en-IN&gl=IN&ceid=IN:en"
+ },
+ {
+  "id": "gn-site-navbharattimes",
+  "kind": "google_news",
+  "language": "en",
+  "url": "https://news.google.com/rss/search?q=site%3Anavbharattimes.indiatimes.com%20when%3A1d&hl=en-IN&gl=IN&ceid=IN:en"
+ },
+ {
+  "id": "gn-foreign-us",
+  "kind": "google_news",
+  "language": "en",
+  "url": "https://news.google.com/rss/search?q=(India%20Modi%20OR%20%22New%20Delhi%22%20OR%20BJP)%20when%3A1d&hl=en-US&gl=US&ceid=US:en"
+ },
+ {
+  "id": "gn-foreign-gb",
+  "kind": "google_news",
+  "language": "en",
+  "url": "https://news.google.com/rss/search?q=(India%20Modi%20OR%20%22New%20Delhi%22%20OR%20BJP)%20when%3A1d&hl=en-GB&gl=GB&ceid=GB:en"
+ },
+ {
+  "id": "gdelt-in-politics",
+  "kind": "gdelt",
+  "language": "en",
+  "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=sourcecountry%3AIN%20(BJP%20OR%20Congress%20OR%20minister%20OR%20election%20OR%20parliament%20OR%20%22chief%20minister%22%20OR%20%22Lok%20Sabha%22)&mode=ArtList&maxrecords=250&timespan=1d&sort=DateDesc&format=RSS"
+ },
+ {
+  "id": "gdelt-in-themes",
+  "kind": "gdelt",
+  "language": "en",
+  "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=sourcecountry%3AIN%20(theme%3AELECTION%20OR%20theme%3ALEGISLATION%20OR%20theme%3AGENERAL_GOVERNMENT%20OR%20theme%3ALEADER)&mode=ArtList&maxrecords=250&timespan=1d&sort=DateDesc&format=RSS"
+ },
+ {
+  "id": "gdelt-foreign-india",
+  "kind": "gdelt",
+  "language": "en",
+  "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=(Modi%20OR%20%22New%20Delhi%22%20OR%20BJP)%20-sourcecountry%3AIN%20sourcelang%3Aenglish&mode=ArtList&maxrecords=250&timespan=1d&sort=DateDesc&format=RSS"
+ }
+]

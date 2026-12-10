@@ -142,3 +142,16 @@ test('re-enrich: an item still waiting after an earlier attempt (AI was down) is
   assert.equal(enqueue(db, 'process_article', { articleId: 1, reenrich: true }, { dedupeKey: 'reenrich:1' }).requeued, undefined);
   assert.equal(enqueue(db, 'process_article', { articleId: 1, reenrich: true }, { dedupeKey: 'reenrich:1', requeueIfFinished: true }).requeued, true);
 });
+
+test('auto-disabled feed that worked recently gets a retry after 6 hours; never-working feeds stay off', async () => {
+  const db = tmpDb();
+  const { createWorker } = await import('../src/worker/index.js');
+  const ok = insertFeed(db, { id: 'was-ok' }), never = insertFeed(db, { id: 'never-ok' });
+  const old = new Date(Date.now() - 7 * 3600_000).toISOString(), day = new Date(Date.now() - 24 * 3600_000).toISOString();
+  db.run("UPDATE feed_source SET disabled_reason='Auto-disabled after 3 consecutive failures: HTTP 403', consecutive_failures=3, last_success_at=?, updated_at=? WHERE id=?", day, old, ok.id);
+  db.run("UPDATE feed_source SET disabled_reason='Auto-disabled after 3 consecutive failures: HTTP 403', consecutive_failures=3, last_success_at=NULL, updated_at=? WHERE id=?", old, never.id);
+  createWorker({ db, cfg: testConfig(), catalog: { policy: POLICY, healthChecks: {} }, llm: null, fetchImpl: mockFetch({}), lookup: publicLookup, workerId: 'w-revive' }).maintenance();
+  const a = db.get('SELECT disabled_reason, consecutive_failures FROM feed_source WHERE id=?', ok.id);
+  assert.equal(a.disabled_reason, null); assert.equal(a.consecutive_failures, 2);
+  assert.ok(db.get('SELECT disabled_reason FROM feed_source WHERE id=?', never.id).disabled_reason);
+});

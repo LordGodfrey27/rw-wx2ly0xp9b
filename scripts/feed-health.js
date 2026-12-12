@@ -61,7 +61,8 @@ for (const s of data.sources || []) {
 const genAge = (Date.now() - new Date(data.generated_at).getTime()) / 60000;
 const healthy = (data.sources || []).filter((s) => s.health === 'ok' && !s.fallback).length;
 const active = (data.sources || []).filter((s) => s.enabled && !s.fallback).length;
-const actionable = problems.filter((x) => x.kind !== 'known-blocked' && !(x.kind === 'quiet' && x.p.ok));
+// Needs attention only if it still fails when re-tested now; a feed that works on re-test is recovering from a temporary error.
+const actionable = problems.filter((x) => x.kind !== 'known-blocked' && !x.p.ok);
 const lines = [`# Live Wire feed health — ${ist(new Date())} IST`, '',
   `- Site data: updated ${Math.round(genAge)} min ago ${genAge > 20 ? '⚠️ **stale** (updates should run every 5 min)' : '✅'}`,
   `- Feeds: ${healthy} of ${active} active feeds healthy`,
@@ -75,7 +76,7 @@ const row = (x) => {
 const table = (list) => ['| Feed | Status on site | Last success | Re-test now |', '|---|---|---|---|', ...list.map(row)];
 if (actionable.length) lines.push('## Needs attention', '', ...table(actionable), '');
 const recovering = problems.filter((x) => x.kind !== 'known-blocked' && !actionable.includes(x));
-if (recovering.length) lines.push('## Quiet but reachable (no new items for 48 h; usually a slow section)', '', ...table(recovering), '');
+if (recovering.length) lines.push('## Recovering or quiet (re-test works: a temporary error, or a slow section with no new items for 48 h)', '', ...table(recovering), '');
 const blocked = problems.filter((x) => x.kind === 'known-blocked');
 if (blocked.length) lines.push(`<details><summary>Known blocked feeds (${blocked.length}, never worked; retested anyway)</summary>`, '', ...table(blocked), '', '</details>', '');
 lines.push('Automatic safeguards: failing feeds back off and retry; a feed switched off after repeated failures is retried every 6 hours if it worked in the last 14 days.');

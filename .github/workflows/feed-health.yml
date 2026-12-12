@@ -1,0 +1,21 @@
+name: feed-health
+# Every 12 hours: re-test failing, switched-off and quiet feeds, look for same-site replacements, and keep a "feed-health" issue up to date.
+on:
+  schedule:
+    - cron: '17 0,12 * * *'   # 05:47 and 17:47 IST
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  issues: write
+concurrency: { group: feed-health, cancel-in-progress: false }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node --disable-warning=ExperimentalWarning scripts/feed-health.js
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

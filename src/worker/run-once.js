@@ -36,6 +36,7 @@ export function exportSiteData(db, cfg = config) {
     enabled: isFeedEnabled(r), fallback: !!r.is_fallback, verification_state: r.verification_state,
     health: r.disabled_reason ? 'disabled' : !r.last_polled_at ? 'pending' : r.consecutive_failures ? 'failing' : 'ok',
     last_success_at: r.last_success_at, last_new_item_at: r.last_new_item_at,
+    ...(r.consecutive_failures || r.disabled_reason ? { failures: r.consecutive_failures, last_error: String(r.disabled_reason || r.last_error || '').replace(/https?:\/\/\S+/g, '').slice(0, 160) } : {}),
   }));
   return {
     schema_version: '1.0',

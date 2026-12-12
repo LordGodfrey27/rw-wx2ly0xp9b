@@ -78,7 +78,12 @@ export async function pollMeltwaterSocial(db, { apiKey, searchId, accounts, fetc
     const reset = Number(hdr('ratelimit-day-reset'));
     const retryAfter = Number(hdr('retry-after'));
     const retryAt = res.status === 429 || res.status === 403
-      ? (reset > 1e9 ? new Date(reset * 1000) : retryAfter > 0 ? new Date(now.getTime() + retryAfter * 1000) : new Date(now.getTime() + 60 * 60_000)).toISOString()
+      ? (reset > 1e9 ? new Date(reset * 1000) // reset given as a timestamp
+        : reset > 0 ? new Date(now.getTime() + reset * 1000) // reset given as seconds from now
+        : retryAfter > 0 ? new Date(now.getTime() + retryAfter * 1000)
+        // Daily allowance used up and no reset time given: wait for the next day's allowance (UTC midnight) instead of retrying hourly.
+        : quota.day_remaining === '0' ? new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 5))
+        : new Date(now.getTime() + 60 * 60_000)).toISOString()
       : null;
     return { status: 'error', error: `Meltwater HTTP ${res.status}`, retry_at: retryAt, ...quota };
   }
